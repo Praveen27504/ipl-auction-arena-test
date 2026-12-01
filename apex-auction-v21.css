@@ -1,0 +1,150 @@
+/* CricChaos V2.1 — auction-specific layout, loaded after Apex Arena. */
+body[data-cc-page=auction] {--auction-surface:#111827;--auction-line:#303a50;--auction-gold:#fed053;--auction-violet:#c6b4ff;--auction-green:#4edea3;--auction-cyan:#67e8f9;}
+body[data-cc-page=auction]>header{padding:9px clamp(10px,2vw,28px);min-height:48px}
+#live>.row.between:first-child{gap:8px;margin:0 0 8px;flex-wrap:wrap;justify-content:flex-start}
+#live>.row.between:first-child>div:first-child{flex:1;min-width:180px}
+#roomTitle{font-size:clamp(19px,2vw,27px);margin:0 0 3px}
+#roomMeta{font-size:12px;margin:0}
+#live>.row.between:first-child>button{font-size:12px;padding:8px 11px;min-height:34px}
+#live nav{padding:5px;gap:5px;margin:0 0 8px;border-radius:11px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;box-shadow:0 5px 12px #0003}
+#live nav button{padding:9px 13px;font-size:13px;white-space:nowrap;flex:0 0 auto;min-height:34px}
+#live .apex-franchises{margin:0 0 8px}
+.apex-franchises .apex-section-label{font-size:10px;letter-spacing:.11em;line-height:1.2}
+#live .apex-purse-track{gap:7px;padding:5px 0 7px;scrollbar-width:thin}
+#live .apex-purse{flex:1 0 138px;min-width:138px;max-width:230px;gap:3px;padding:8px 11px;border-radius:10px}
+#live .apex-purse-name{font-size:12px;gap:6px}
+#live .apex-purse strong{font-size:18px;line-height:1.25;white-space:nowrap}
+#live .apex-purse small{font-size:10px;line-height:1.3}
+#live .apex-team-dot{width:7px;height:7px}
+#panel .auction-dashboard{display:grid;gap:10px;align-items:start;grid-template-columns:minmax(0,1fr)}
+#panel .auction-dashboard>.card,#panel .apex-side>.card{padding:12px;margin:0;min-width:0;border-radius:13px}
+#panel .apex-side{display:grid;gap:10px;min-width:0;align-content:start}
+#panel .auction-dashboard h2{font-size:17px;margin:0 0 8px;line-height:1.2}
+#panel .auction-dashboard h3{font-size:14px;margin:0 0 8px}
+#panel .auction-dashboard p{margin:7px 0;line-height:1.45}
+#panel .apex-live-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 9px}
+#panel .apex-live-heading h2{margin:0;font-size:16px}
+#panel .apex-pool-button{display:inline-flex;align-items:center;gap:7px;justify-content:center;padding:7px 9px;font-size:12px;min-height:34px;border:1px solid #7460ac;color:#e0d3ff;background:#302545;border-radius:9px}
+.apex-pool-button strong{background:#9e80f0;color:#100d1e;border-radius:6px;padding:3px 7px;min-width:25px;text-align:center;font-variant-numeric:tabular-nums}
+#panel .apex-player-head{display:flex;flex-direction:row;align-items:center;gap:10px;margin:5px 0 9px}
+.apex-player-head img{width:58px;height:68px;object-fit:cover;border-radius:10px;border:1px solid #434c61;flex:none}
+#panel .apex-player-info{min-width:0;flex:1;width:auto}
+#panel .apex-player-info .apex-kicker{font-size:10px;letter-spacing:.065em}
+#panel .apex-player-info .apex-player-name{font-size:clamp(20px,2vw,28px);line-height:1.13;overflow-wrap:anywhere;margin:5px 0 6px}
+.apex-origin{display:inline-flex;gap:5px;align-items:center;padding:3px 7px;font-size:11px;line-height:1.3;background:#272d40;border:1px solid #454d63;vertical-align:middle;color:#e2e6f0;border-radius:7px}
+.apex-origin-code{font-size:10px;font-weight:850;color:#d0bcff;white-space:nowrap}
+.apex-bid-dock{padding:9px;background:#0c1320;border:1px solid #394359;border-radius:12px;display:grid;gap:7px;min-width:0}
+.apex-bid-summary{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(84px,.7fr);align-items:center;gap:7px}
+.apex-bid-summary .apex-kicker{font-size:10px;line-height:1.1;color:#b5b9ce}
+#panel .apex-bid-value{font-size:clamp(25px,2.5vw,38px)!important;line-height:1.2;white-space:normal;margin:3px 0;font-variant-numeric:tabular-nums}
+.apex-bid-summary small{display:block;line-height:1.35;font-size:11px;color:#b5b9ce}
+#panel .apex-timer{padding:9px;min-width:0;text-align:center;border-radius:9px}
+.apex-timer .muted{font-size:10px;font-weight:800;letter-spacing:.035em;line-height:1.1}
+#panel .apex-timer #countdown{font-size:clamp(22px,2.7vw,32px);line-height:1.2;white-space:nowrap;margin:4px 0 0}
+.apex-bid-wallet{font-size:11px;line-height:1.35;color:#b5b9ce;overflow-wrap:anywhere}
+#panel .apex-bid-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}
+#panel .apex-bid-buttons button{font-size:12px;padding:8px 5px;min-height:40px;line-height:1.2;border-radius:8px;font-variant-numeric:tabular-nums;background:#fed053;color:#16151b;white-space:normal}
+#panel .apex-bid-buttons button:disabled{opacity:.43}
+#panel .apex-live-stats .apex-stats{margin:8px 0 0;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#panel .apex-live-stats .apex-stats>div{padding:6px 7px;gap:3px;border-radius:7px;min-width:0}
+#panel .apex-stats small{font-size:10px;line-height:1.25;color:#c2c7d7}
+#panel .apex-live-stats .apex-stats strong{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+#panel .apex-host-action{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid #303a50}
+#panel .apex-host-action button{font-size:11px;min-height:33px;padding:7px 9px;border-radius:8px}
+#panel .apex-host-action small{font-size:10px}
+#panel .apex-activity .recent-scroll{max-height:clamp(170px,calc(100dvh - 325px),480px);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;padding-right:3px}
+#panel .apex-activity .recent-scroll>.card{padding:8px!important;margin:5px 0!important;border-radius:9px;font-size:12px;box-shadow:none}
+#panel .apex-activity .auction-bids{margin-top:5px}
+#panel .apex-activity .auction-bids summary{font-size:11px;padding:7px 8px}
+#panel .apex-activity .auction-bids .list{font-size:11px;padding:5px 0}
+#panel .apex-activity .bid-entries{padding:0 8px 5px}
+#panel .quick-host label{margin:6px 0 4px;font-size:11px}
+#panel .quick-host select{font-size:12px;min-height:36px;margin:0 0 5px;padding:7px 8px}
+#panel .quick-host p{font-size:11px;margin:5px 0}
+#panel .quick-host .row{gap:5px}
+#panel .quick-host button{font-size:11px;min-height:34px;padding:7px 8px}
+#panel .quick-host .row button{min-width:0}
+.apex-host-tools{border:1px solid #394359;border-radius:9px;margin:8px 0 0;padding:0 8px;max-height:260px;overflow:auto;scrollbar-width:thin}
+.apex-host-tools summary{cursor:pointer;color:#d0bcff;font-weight:750;font-size:12px;padding:8px 0}
+#panel .apex-host-tools .quick-manual{margin:0;padding:8px 0 0;border-top:1px solid #303a50}
+#panel .apex-host-tools h3{font-size:13px;margin:0 0 4px}
+#panel .apex-squad{margin:0;padding:12px}
+#panel .apex-squad h2{overflow-wrap:anywhere}
+#panel .apex-squad p{font-size:11px;margin:5px 0 7px}
+#panel .apex-role-grid{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#panel .apex-role-grid>div{padding:6px 7px;gap:2px;min-width:0;border-radius:7px}
+#panel .apex-role-grid small{font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+#panel .apex-role-grid strong{font-size:15px;line-height:1.3;color:#d0bcff}
+#panel .apex-owned{display:grid;max-height:110px;overflow:auto;gap:4px;margin-top:7px;scrollbar-width:thin}
+#panel .apex-owned span{display:block;white-space:normal;padding:5px 7px;font-size:11px;line-height:1.3}
+@media(min-width:1100px){#panel .auction-dashboard.host-dashboard,#panel .auction-dashboard.player-dashboard{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr) minmax(0,.78fr)!important}}
+@media(min-width:650px) and (max-width:1099px){#panel .auction-dashboard.host-dashboard,#panel .auction-dashboard.player-dashboard{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important}#panel .auction-dashboard>.apex-live-main{grid-row:span 2}#panel .apex-side{grid-column:2}#panel .apex-activity .recent-scroll{max-height:240px}}
+@media(max-width:649px){#panel .auction-dashboard.host-dashboard,#panel .auction-dashboard.player-dashboard{grid-template-columns:minmax(0,1fr)!important}#panel .auction-dashboard>.card,#panel .apex-side>.card{padding:11px}#panel .apex-live-heading{gap:5px}#panel .apex-pool-button{font-size:11px}#panel .apex-activity .recent-scroll{max-height:260px}#panel .apex-squad .apex-role-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#panel .apex-bid-dock.apex-dock-live{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:180;box-shadow:0 -5px 35px #0009;background:#111827f7;backdrop-filter:blur(10px);padding:8px;gap:5px}#panel .apex-dock-live .apex-bid-summary{grid-template-columns:minmax(0,1.6fr) minmax(84px,.65fr)}#panel .apex-dock-live .apex-bid-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}#panel .apex-dock-live .apex-bid-buttons button{min-height:37px}body:has(#live:not(.hide) .apex-dock-live){padding-bottom:245px}#panel .apex-timer #countdown{font-size:25px}#panel .apex-live-stats .apex-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Squad table: actual table layout, separately scrollable at narrow widths. */
+#panel .apex-requirements{padding:15px}
+.apex-table-wrap{width:100%;overflow-x:auto;border:1px solid #394359;border-radius:10px;scrollbar-width:thin}
+#panel table.apex-req-table{display:table!important;min-width:520px;width:100%!important;max-width:none;overflow:visible;border-spacing:0;border-collapse:separate;text-align:center;table-layout:fixed}
+#panel .apex-req-table th,#panel .apex-req-table td{padding:11px 9px;border-bottom:1px solid #303a50;border-right:1px solid #303a50;vertical-align:middle;overflow-wrap:normal;word-break:normal}
+#panel .apex-req-table th:first-child{width:29%;text-align:left;overflow-wrap:anywhere}
+#panel .apex-req-table th:last-child,#panel .apex-req-table td:last-child{border-right:0}
+#panel .apex-req-table tr:last-child td,#panel .apex-req-table tbody tr:last-child th{border-bottom:0}
+#panel .apex-req-table thead th{background:#222a3d;font-size:12px;font-weight:750;color:#e3e8f7}
+#panel .apex-req-table thead th small{display:block;margin-top:4px;color:#aeb7ce;font-size:11px;font-weight:500}
+#panel .apex-req-table tbody th{font-size:13px;font-weight:650;background:#161e2d}
+#panel .apex-req-table tbody tr:nth-child(even){background:#182030}
+.apex-req-value{display:inline-block;font-variant-numeric:tabular-nums;min-width:35px;border-radius:7px;padding:4px 8px;font-weight:800;font-size:14px}
+.apex-req-value.success{background:#143a30;color:#74e8b4}.apex-req-value.warn{background:#3f321b;color:#fed053}
+/* Pool rows: flexible inline statistics, with grouped actions instead of widely spaced buttons. */
+#panel .apex-import-tools{padding:12px 16px;margin-bottom:10px}
+.apex-import-tools>summary{cursor:pointer;font-size:13px;font-weight:750;color:#d0bcff}
+.apex-import-tools[open]>summary{margin-bottom:15px}
+#panel .apex-pool-card{padding:15px}
+#panel .apex-pool-card h2{margin:0}
+.apex-pool-filters{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:10px;margin:7px 0}
+.apex-pool-filters>div{min-width:0}
+#panel .apex-pool-filters label{font-size:11px;margin:5px 0}
+#panel .apex-pool-filters input,#panel .apex-pool-filters select{padding:9px;font-size:13px;min-height:40px}
+.apex-pool-list{display:grid;gap:7px}
+#panel .apex-pool-row{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;background:#121b2a;border:1px solid #303a50;border-radius:10px;padding:10px 12px!important;min-width:0}
+#panel .apex-pool-row[hidden]{display:none!important}
+.apex-pool-info{flex:1 1 390px;min-width:0}
+.apex-pool-name{font-size:15px;line-height:1.4;color:#f1f5ff}
+.apex-pool-info>.muted{display:flex;align-items:center;gap:4px;flex-wrap:wrap;line-height:1.5;margin:3px 0 0}
+#panel .apex-compact-stats{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:7px 0 0}
+#panel .apex-compact-stats>div{display:flex;flex-direction:row;align-items:baseline;gap:5px;padding:4px 7px;border-radius:6px;min-width:0;max-width:100%;background:#0c1320;border-color:#344056}
+#panel .apex-compact-stats>div small{font-size:10px;line-height:1.25;white-space:nowrap}
+#panel .apex-compact-stats>div strong{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+#panel .apex-compact-stats .apex-style{flex-basis:100%}
+.apex-pool-actions{display:flex;gap:5px;align-items:center;justify-content:flex-end;flex-wrap:wrap;flex:0 1 auto}
+#panel .apex-pool-actions button{padding:7px 9px;font-size:11px;min-height:33px;border-radius:7px;background:#292c43;color:#d8c8ff}
+#panel .apex-pool-actions button[data-remove-player]{color:#ffc5d0;background:#392334}
+@media(max-width:649px){.apex-pool-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.apex-pool-filters>div:first-child{grid-column:1/-1}#panel .apex-pool-row{padding:9px!important;gap:8px}.apex-pool-info{flex-basis:100%}.apex-pool-actions{width:100%;justify-content:flex-start}#panel .apex-req-table th,#panel .apex-req-table td{padding:9px 7px}}
+/* Non-modal live pool drawer: independent scrolling, no network calls on open/search. */
+#apexPoolDrawer[hidden]{display:none!important}
+#apexPoolDrawer{position:fixed;right:12px;top:90px;bottom:14px;width:min(395px,calc(100% - 24px));z-index:160;display:flex;flex-direction:column;background:#111827;border:1px solid #8972c6;box-shadow:-12px 12px 40px #000a;border-radius:14px;padding:14px;min-height:0;overflow:hidden}
+.apex-drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.apex-drawer-head h2{font-size:20px;line-height:1.2;margin:5px 0 0;overflow-wrap:anywhere}
+#apexPoolClose{padding:7px 10px;min-height:34px;flex:none}
+#apexPoolDrawer label{margin:10px 0 5px;font-size:11px}
+#apexPoolDrawer input{padding:9px;font-size:13px;min-height:38px}
+#apexPoolCount{font-size:11px;color:#c5c9d9;margin:8px 0;line-height:1.35}
+.apex-drawer-rows{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;flex:1;padding-right:3px}
+.apex-drawer-player{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #303a50}
+.apex-drawer-player b{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.apex-drawer-player small{display:block;font-size:10px;line-height:1.35;color:#b5b9ce;margin-top:3px}
+.apex-drawer-player>div:last-child{text-align:right}
+.apex-drawer-player strong{color:#fed053;font-size:12px;white-space:nowrap}
+@media(max-width:649px){#apexPoolDrawer{top:9px;bottom:9px;right:8px;left:8px;width:auto;z-index:170}body:has(#live:not(.hide) .apex-dock-live) #apexPoolDrawer{bottom:218px}}
+@media(min-width:1100px) and (max-height:800px){
+ body[data-cc-page=auction]>header{padding-top:6px;padding-bottom:6px;min-height:40px}
+ #live>.row.between:first-child{margin-bottom:4px}#roomTitle{font-size:23px}
+ #live nav{margin-bottom:5px;padding:4px}#live nav button{min-height:32px;padding:7px 11px}
+ #live .apex-purse{padding:6px 9px;gap:2px}#live .apex-purse strong{font-size:17px}
+ #live .apex-purse-track{padding:4px 0}#live .apex-franchises{margin-bottom:4px}
+ #panel .auction-dashboard>.card,#panel .apex-side>.card{padding:10px}
+ #panel .apex-live-heading{margin-bottom:5px}#panel .apex-player-head{margin:4px 0 6px}
+ #panel .apex-player-info .apex-player-name{font-size:24px;margin:3px 0 4px}
+ #panel .apex-bid-dock{padding:7px;gap:5px}#panel .apex-bid-buttons button{min-height:36px;padding:6px}
+ #panel .apex-live-stats .apex-stats>div{padding:5px 6px;gap:2px}
+ #panel .apex-host-action{margin-top:6px;padding-top:6px}#panel .apex-host-action button{min-height:30px;padding:6px 8px}
+}

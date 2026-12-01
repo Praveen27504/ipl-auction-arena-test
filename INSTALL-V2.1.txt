@@ -1,0 +1,19 @@
+CricChaos V2.1 — Auction Experience Update (TEST)
+
+Base: the V2.0 Apex Arena frontend. Apply the two files in this ZIP to the repository root. Do not remove apex.css or cricchaos.css. No SQL or data import is needed.
+
+1. Save the ZIP in Downloads.
+2. In VS Code PowerShell, open the existing CricChaos-TEST repository. Ensure the working tree is clean and the current branch is main before extracting.
+3. Expand-Archive -Path "$env:USERPROFILE\Downloads\CricChaos-V2.1-Auction-Experience.zip" -DestinationPath "." -Force
+4. git status --short
+Expected: M auction.html; ?? apex-auction-v21.css; ?? INSTALL-V2.1.txt
+5. git add auction.html apex-auction-v21.css INSTALL-V2.1.txt
+6. git commit -m "CricChaos V2.1 - Compact auction and remaining pool"
+7. git push
+8. Verify Vercel TEST deployment, hard refresh, and test a private room.
+
+Country display uses the room player's existing stats.country (or country), then India for the existing IN classification, then a cached, authenticated, read-only name/country lookup of hol_cricketers. Names are matched exactly after case/whitespace normalization; ambiguous matches are not used. The country lookup respects existing database permissions. If unavailable or unmatched, the UI displays Country unavailable and preserves IN/OS. No country data or eligibility values are written to Supabase by the lookup.
+
+Remaining players follows the current player's category and the auction round. First round includes available players only; later rounds include unsold players not nominated in the current round. Between nominations the last nominated pool is explicitly labelled. It is not a prediction of the next nomination, and manual or re-auction nominations may differ. Active and sold players are excluded. The drawer is nonmodal and does not pause the countdown. Host-only actions remain subject to existing server checks.
+
+Validation: extracted inline JavaScript passed node --check. Offline Chromium fixture checks passed at 1440x900, 1366x768, 390x844 and 360x640, including search, pool updates, first/unsold-round filtering, host/non-host display, accessible bid buttons and table layout. Actual Supabase read permissions, country coverage, Google login, synchronized timers and real multiplayer bidding must still be verified on TEST. No live database or website has been modified by these tests.
