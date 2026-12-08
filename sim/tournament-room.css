@@ -1,1 +1,85 @@
 :host{display:block;font:14px/1.5 Inter,system-ui,sans-serif;color:#18243b;--teal:#086d75;--accent:#ffd449;--line:#e2e7ef} .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.toolbar h2{margin:0}.chip{display:inline-block;background:#f0f8f7;color:#086d75;border-radius:20px;padding:4px 10px;font-weight:700}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.secondary{background:#e9e8f5;color:#25204e}.warning{background:#fff4ce;border-left:4px solid #e5a500;padding:12px;border-radius:8px}.fixture{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.fixture h3{margin:5px 0}.select-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.xi-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.xi-row button{padding:5px 9px}.xi-row .actions{gap:4px}.xi-row span{overflow-wrap:anywhere}.stats-nav{margin:8px 0}.squad-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.empty{padding:15px;color:#627086}.match-shell{min-width:0}.section{min-width:0}.section nav{margin:12px 0}.small{font-size:12px}.caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.cap{padding:12px;border-radius:10px;background:#fff4df}.cap:nth-child(2){background:#f0e7ff}.cap strong{display:block;font-size:21px}.form-line{margin:10px 0}button:disabled{opacity:.5} [hidden]{display:none!important} @media(max-width:600px){.xi-row{font-size:12px}.xi-row button{padding:4px 7px}.toolbar{align-items:start}.fixture{padding:9px}}
+
+
+/* 13B UI.1 — Apex Arena dark tournament theme.
+   Scoped to the tournament shadow root; shared standalone styles unchanged. */
+:host {
+  color-scheme: dark;
+  color: var(--cc-text, #eef0fa);
+  --surface: var(--cc-panel, #111827);
+  --raised: #192132;
+  --inset: #0d1321;
+  --line: var(--auction-line, #303a50);
+  --muted: var(--cc-muted, #b5b9ce);
+  --accent: var(--auction-gold, #fed053);
+  --teal: var(--auction-cyan, #67e8f9);
+  --violet: var(--auction-violet, #c6b4ff);
+  --green: var(--auction-green, #4edea3);
+  background: transparent;
+}
+:host *, :host *::before, :host *::after { box-sizing: border-box; }
+.panel, .section {
+  background: linear-gradient(150deg, var(--raised), var(--surface));
+  border-color: var(--line);
+  box-shadow: 0 8px 24px #0003;
+  color: inherit;
+}
+#app { margin-bottom: 8px; }
+#app .section { background: var(--surface); box-shadow: none; }
+.fixture { background: var(--inset); border-color: var(--line); }
+h1, h2, h3, b, strong { color: inherit; }
+p, label, .muted, .sub, .empty { color: var(--muted); }
+.error { color: #ffb3c7; }
+.warning { background: #342919; border-left-color: var(--accent); color: #ffe3a0; }
+.chip { background: #11352e; color: #9cf0d2; border: 1px solid #28644e; }
+button { background: var(--accent); color: #16151b; }
+button.secondary { background: #252b3e; color: #e9e6f5; border: 1px solid var(--line); }
+button:not(:disabled):hover { filter: brightness(1.12); }
+button:disabled { cursor: not-allowed; opacity: .55; }
+nav { background: #101421; border-color: var(--line); }
+nav button { color: var(--muted); background: transparent; }
+nav button[aria-selected=true] { color: var(--accent); border-bottom-color: var(--accent); background: #fed0530d; }
+select, input[type=file], input:not([type=checkbox]):not([type=radio]), textarea {
+  background: var(--inset); border-color: #41465c; color: var(--cc-text, #eef0fa);
+}
+select option { background: #0d1321; color: #eef0fa; }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+a { color: var(--teal); }
+.hero { background: linear-gradient(125deg, #20203d, #102a36); border: 1px solid #40566b; color: #eef0fa; }
+.hero .eyebrow { color: var(--teal); }
+.hero .result { color: var(--accent); }
+.hero p { color: #eef0fa; }
+.score { color: #faf5ff; }
+.innings-head { background: #123747; color: #d9f9ff; border: 1px solid #28596a; }
+.table-wrap { border: 1px solid var(--line); border-radius: 9px; margin: 8px 0; }
+table { color: inherit; background: var(--inset); }
+th { background: #222a3d; color: #d9deed; }
+th, td { border-bottom-color: var(--line); }
+tbody tr:nth-child(even) { background: #151e2f; }
+tbody tr:hover { background: #222a3d; }
+tbody tr:last-child td { border-bottom: 0; }
+.fact { background: #222a3d; border: 1px solid var(--line); }
+.fact strong { color: #eef0fa; }
+.cap { background: #342719; border: 1px solid #80552e; color: #ffcf93; }
+.cap:nth-child(2) { background: #302545; border-color: #68528d; color: #e0d3ff; }
+.bar-track { background: #222a3d; }
+.bar-fill { background: var(--teal); }
+.chart { background: var(--inset); border-radius: 9px; }
+/* Existing renderer uses SVG presentation attributes and inline legend colors. */
+.chart text { fill: #c2c7d7; }
+.chart path[stroke="#dfe5ed"] { stroke: #303a50; }
+.chart [stroke="#087e87"] { stroke: #67e8f9; }
+.chart [fill="#087e87"] { fill: #67e8f9; }
+.chart [stroke="#a653b7"] { stroke: #c6b4ff; }
+.chart [fill="#a653b7"] { fill: #c6b4ff; }
+.legend .swatch[style*="#087e87"] { background: #67e8f9 !important; }
+.legend .swatch[style*="#a653b7"] { background: #c6b4ff !important; }
+#message { margin: 6px 0; }
+@media (max-width: 600px) {
+  #app { padding: 10px; }
+  .table-wrap { max-width: 100%; }
+  nav button { padding-inline: 10px; }
+}
