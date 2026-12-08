@@ -83,3 +83,79 @@ tbody tr:last-child td { border-bottom: 0; }
   .table-wrap { max-width: 100%; }
   nav button { padding-inline: 10px; }
 }
+
+/* 13B UI.2 — organized dashboard layout. Scoped to the tournament shadow root. */
+#app {
+  width: 100%; max-width: 1240px; margin: 0 auto 12px;
+  padding: clamp(12px, 2vw, 24px); min-width: 0;
+}
+#message { max-width: 1240px; margin: 8px auto; }
+#app > .toolbar { padding: 0 0 16px; gap: 12px; }
+#app > .toolbar h2 { font-size: 21px; font-weight: 800; }
+#app > nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0 0 20px; }
+#app > nav button { min-width: 0; padding: 13px 6px; }
+#app > p { margin: 12px 0; }
+#app .section { padding: clamp(12px,1.6vw,20px); margin: 0 0 16px; }
+#app .section h2 { margin: 0 0 12px; }
+#app .fixture { padding: 16px; margin: 0 0 12px; }
+#app .fixture h3 { font-size: 16px; margin: 8px 0; }
+#app .fixture .small { line-height: 1.8; margin-top: 5px; color: var(--muted); }
+#app .fixture .actions:not(:empty) { margin-top: 12px; }
+#app .chip { white-space: nowrap; font-size: 12px; }
+#app .select-grid { grid-template-columns: repeat(auto-fit,minmax(min(190px,100%),1fr)); gap: 16px; }
+#app label select { margin-top: 6px; }
+#app .form-line { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; }
+#app .form-line label { flex: 1 1 220px; margin: 0; }
+#app .xi-row { padding: 10px 4px; }
+#app .xi-row:nth-child(even) { background: #ffffff03; }
+#app .xi-row .actions { flex-wrap: nowrap; }
+#app .squad-grid { grid-template-columns: repeat(auto-fit,minmax(min(270px,100%),1fr)); gap: 16px; }
+#app .squad-grid .fixture { margin: 0; }
+#app .squad-grid .fixture h3 { padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--teal); }
+#app .squad-grid .fixture > div { padding: 9px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#app .squad-grid .fixture > div:last-child { border: 0; }
+#app .caps { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 0 0 16px; }
+#app .cap { padding: 18px; overflow-wrap: anywhere; }
+#app .cap strong { margin: 6px 0; font-size: clamp(16px,2vw,23px); }
+#app .stats-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0 0 12px; }
+#app .stats-nav button { text-transform: capitalize; min-width: 0; }
+#app .table-wrap { overflow-x: auto; max-width: 100%; margin: 0 0 16px; }
+#app table { font-size: 13px; }
+#app th, #app td { padding: 12px 10px; }
+#app th { font-weight: 750; }
+/* Only the direct seven-column standings table. Other tables keep natural sizing. */
+#app > .table-wrap:has(thead th:nth-child(7):last-child) table { table-layout: fixed; min-width: 560px; }
+#app > .table-wrap:has(thead th:nth-child(7):last-child) :is(th,td):first-child { width: 52px; min-width: 0; text-align: center; }
+#app > .table-wrap:has(thead th:nth-child(7):last-child) :is(th,td):nth-child(2) { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+#app > .table-wrap:has(thead th:nth-child(7):last-child) td:nth-child(2) { font-weight: 750; }
+#app > .table-wrap:has(thead th:nth-child(7):last-child) :is(th,td):nth-child(n+3) { width: 64px; text-align: center; }
+#app > .table-wrap:has(thead th:nth-child(7):last-child) :is(th,td):nth-child(6) { width: 104px; }
+#app > .table-wrap:has(thead th:nth-child(7):last-child) :is(th,td):last-child { width: 76px; font-weight: 800; }
+#app > .table-wrap:has(thead th:nth-child(7):last-child) td:last-child { color: var(--accent); }
+#app > .table-wrap:has(thead th:nth-child(7):last-child) tbody tr:first-child td:first-child { color: var(--accent); }
+/* Stats have player and team text columns, not numeric team names. */
+#app > .table-wrap:not(:has(thead th:nth-child(7):last-child)) :is(th,td):nth-child(-n+2) { text-align: left; min-width: 125px; white-space: normal; }
+#app > .table-wrap:not(:has(thead th:nth-child(7):last-child)) :is(th,td):nth-child(n+3) { text-align: center; min-width: 52px; }
+#app .match-shell { margin-top: 16px; }
+#app .hero { padding: clamp(16px,2.5vw,28px); }
+#app .hero .scores { gap: 16px; }
+#app .hero .scores > div { background: #0002; border: 1px solid #ffffff16; padding: 14px; border-radius: 10px; min-width: 0; overflow-wrap: anywhere; }
+#app .innings-head { padding: 14px; margin-bottom: 12px; }
+#app .facts { gap: 12px; }
+#app .fact { min-width: 0; overflow-wrap: anywhere; }
+#app .chart { max-height: 380px; }
+#app .bar-row { grid-template-columns: minmax(90px,1fr) minmax(45px,2fr) 42px; }
+#app .bar-row span { overflow-wrap: anywhere; }
+@media(max-width:600px) {
+  #app { padding: 10px; }
+  #app > .toolbar { padding-bottom: 12px; }
+  #app > .toolbar h2 { font-size: 18px; }
+  #app > nav button { padding: 11px 3px; font-size: 12px; }
+  #app .section, #app .fixture { padding: 12px; }
+  #app .caps { gap: 8px; }
+  #app .cap { padding: 12px; }
+  #app th, #app td { padding: 10px 8px; }
+  #app .hero .scores { gap: 8px; }
+  #app .hero .scores > div { padding: 10px; }
+  #app .stats-nav button { font-size: 12px; padding-inline: 5px; }
+}
