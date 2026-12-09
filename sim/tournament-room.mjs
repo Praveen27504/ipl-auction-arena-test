@@ -10,7 +10,7 @@ const select=(id,items,v)=>`<select id="${id}">${items.map(([k,l])=>`<option val
 const venueChoices=[["Chepauk","Chepauk, Chennai"],["Wankhede","Wankhede, Mumbai"],["Ekana","Ekana, Lucknow"],["Eden Gardens","Eden Gardens, Kolkata"],["Chinnaswamy","M. Chinnaswamy Stadium, Bengaluru"],["Arun Jaitley","Arun Jaitley Stadium, Delhi"],["Hyderabad","Rajiv Gandhi International Stadium, Hyderabad"],["Jaipur","Sawai Mansingh Stadium, Jaipur"],["Mohali","PCA IS Bindra Stadium, Mohali"],["Ahmedabad","Narendra Modi Stadium, Ahmedabad"],["Pune","MCA Stadium, Pune"],["Dharamshala","HPCA Stadium, Dharamshala"],["Visakhapatnam","ACA–VDCA Stadium, Visakhapatnam"],["Rotate India","Rotate Indian stadiums by fixture"]];
 export function mountTournament(host,ctx){
  const root=host.attachShadow({mode:'open'});root.innerHTML='<link rel="stylesheet" href="sim/match-centre.css"><link rel="stylesheet" href="sim/tournament-room.css"><div id="app" class="section"><p>Loading tournament…</p></div><p id="message" role="status" aria-live="polite"></p>';
- const $=id=>root.getElementById(id),app=$('app');let boot=null,data=null,xis=null,section='Matches',stat='batting',draft=null,dirty=false,busy=false,matchId=null,selectedEdition=null,editionMeta=null,custom=null,fantasyView=null,setup={mode:'manual',format:'league_playoffs',legs:'1',playoffs:'2',venue:'Chepauk'},last='';
+ const $=id=>root.getElementById(id),app=$('app');let boot=null,data=null,xis=null,section='Matches',stat='batting',draft=null,dirty=false,busy=false,matchId=null,selectedEdition=null,editionMeta=null,custom=null,fantasyView=null,hofView=null,reviewView=null,setup={mode:'manual',format:'league_playoffs',legs:'1',playoffs:'2',venue:'Chepauk'},last='';
  const live=()=>ctx.isCurrent(),call=(name,args)=>ctx.call(name,args),tid=()=>boot.tournament_id,params=()=>({p_tournament:tid()}),teamName=id=>data?.standings.find(t=>t.team_id===id)?.team_name||ctx.getTeams().find(t=>t.id===id)?.name||'TBD',playerName=id=>ctx.getPlayers().find(p=>p.id===id)?.name||'Unknown player',roster=()=>ctx.getPlayers().filter(p=>p.owner_team===boot.own_team_id&&p.status==='sold'),msg=(text,bad=false)=>{if(live()){$('message').textContent=text;$('message').className=bad?'error':'muted';}}, scope=()=>fixedSelection(data)?null:nextFixture(data)?.fixture_id, editable=()=>data&&((data.mode==='manual'&&data.state==='running'&&nextFixture(data)?.status==='scheduled')||data.state==='switch_pending'||(data.mode==='automatic'&&data.state==='setup'));
  function setupHtml(){const l=boot.legacy, incompatible=l&&(!['setup','ready'].includes(l.status)||l.pool_mode!=='single'||l.overs!==20||!['round_robin','league_playoffs','head_to_head'].includes(l.format)||l.tie_rule!=='super_over'||l.venue_mode==='dubai');return `<h2>🏆 Tournament setup</h2><p>20-over IPL simulation · confidential XIs · Super Over tie-break</p>${l?`<p class="warning">Existing saved configuration: ${e(l.format)} · ${e(l.overs)} overs · ${e(l.legs)} leg(s) · top ${e(l.playoffs)}. Existing settings take precedence and will not be overwritten.</p>`:''}${incompatible?'<p class="warning">This saved configuration is not supported by 10F. It has been preserved. Use a new supported IPL room to simulate.</p>'+button('legacy','Open existing tournament configuration','','secondary'):boot.is_host?`<div class="select-grid"><label>Mode${select('setupMode',[['manual','Match by match'],['automatic','Automatic tournament']],setup.mode)}</label>${l?'':`<label>Format${select('setupFormat',[['league_playoffs','League + playoffs'],['round_robin','Round robin'],['head_to_head','Head to head']],setup.format)}</label><label>League legs${select('setupLegs',[[1,'Single'],[2,'Double']],setup.legs)}</label><label>Playoff teams${select('setupPlayoffs',[[2,'Top two final'],[4,'Top four IPL playoffs']],setup.playoffs)}</label>`}<label>Venue or rotation${select('setupVenue',venueChoices,setup.venue)}</label></div><p class="muted">The stadium rotation changes grounds by fixture, not your fixed XI. New grounds and rotation require the updated TEST Python worker. The original three still work with the old worker.</p><p class="muted">Activation freezes the auction roster and configuration. ${setup.mode==='automatic'?'Eligible XIs saved in Squads are copied as editable drafts. Each manager still locks their own XI.':'Match-by-match mode does not import Squads XIs.'}</p>${button('activate','Activate tournament')}`:'<p>Waiting for the host to activate this tournament.</p>'}`;}
  function syncDraft(){if(!xis||!editable()) {draft=null;dirty=false;return;}const own=xis.teams.find(x=>x.team_id===boot.own_team_id);if(!own||own.locked){draft=null;dirty=false;return;}const key=String(scope())+':'+xis.epoch;if(!draft||draft.key!==key||!dirty){draft={key,ids:[...(own.xi?.player_ids||[])],cap:own.xi?.captain_id||'',wk:own.xi?.wicketkeeper_id||''};dirty=false;}}
@@ -47,7 +47,7 @@ export function mountTournament(host,ctx){
  function stats(){const s=data.statistics,rows=s[stat]||[],cap=(title,x,k)=>`<div class="cap"><b>${title}</b><strong>${e(x?.name||'—')}</strong>${x?e(teamName(x.team_id))+' · '+e(x[k]):'No results yet'}</div>`;let headers,values;if(stat==='batting'){headers=['Player','Team','M','Inn','R','B','Avg','SR','HS','4s','6s','50','100','0'];values=x=>[x.name,teamName(x.team_id),x.matches,x.innings,x.runs,x.balls,fnum(x.average),fnum(x.strike_rate),x.highest,x.fours,x.sixes,x.fifties,x.hundreds,x.ducks];}else if(stat==='bowling'){headers=['Player','Team','M','Inn','O','R','W','Avg','Econ','SR','Maidens','WD','NB','4+'];values=x=>[x.name,teamName(x.team_id),x.matches,x.innings,overs(x.balls),x.runs,x.wickets,fnum(x.average),fnum(x.economy),fnum(x.strike_rate),x.maidens,x.wides,x.noballs,x.four_plus];}else{headers=['Player','Team','Catches','Stumpings','Run-outs'];values=x=>[x.name,teamName(x.team_id),x.catches,x.stumpings,x.run_outs];}return `<div class="caps">${cap('Orange Cap',s.orange_cap,'runs')}${cap('Purple Cap',s.purple_cap,'wickets')}</div><nav class="stats-nav">${['batting','bowling','fielding'].map(k=>button('stat',k,`data-value="${k}" aria-selected="${k===stat}"`)).join('')}</nav>${table(headers,rows.map(values))}<p class="muted">Includes playoff matches; excludes Super Overs.</p>`;}
  const currentEdition=()=>editionMeta?.current_edition||1;
  const visibleEdition=()=>selectedEdition||currentEdition();
- const tournamentSections=()=>['Matches','Table','Stats',...(data.state==='completed'?['Fantasy']:[]),...(!selectedEdition?['Squads']:[])];
+ const tournamentSections=()=>['Matches','Table','Stats',...(data.state==='completed'?['Fantasy','Auction Review']:[]),'Hall of Fame',...(!selectedEdition?['Squads']:[])];
  const activeFantasyId=()=>historicId()||tid();
  async function fantasyMarkup(fixture=null) {
    const [{buildFantasyView},payload]=await Promise.all([
@@ -55,6 +55,26 @@ export function mountTournament(host,ctx){
      call('sim_fantasy_points',{p_tournament:activeFantasyId(),p_fixture:fixture})
    ]);
    return buildFantasyView(payload,{scope:fixture?'match':'tournament'});
+ }
+ function appearanceDenominators(){
+   const counts={};
+   for(const f of data.fixtures)if(f.status==='completed')for(const id of [f.home_team_id,f.away_team_id])counts[id]=(counts[id]||0)+1;
+   return counts;
+ }
+ async function loadInsight(which){
+   const edition=activeFantasyId();
+   if(which==='Hall of Fame'){
+     const [{renderHallOfFame},payload]=await Promise.all([import('./hall-of-fame.mjs'),call('sim_hall_of_fame',{p_room:ctx.roomId})]);
+     if(live())hofView=renderHallOfFame(payload);
+   }else if(which==='Auction Review'){
+     const [{buildAuctionReview},payload]=await Promise.all([import('./auction-review.mjs'),
+       call('sim_fantasy_points',{p_tournament:edition,p_fixture:null})]);
+     if(live()&&edition===activeFantasyId()){
+       reviewView={edition,markup:buildAuctionReview({fantasy:payload,players:ctx.getPlayers(),
+         denominatorByTeam:appearanceDenominators(),standings:data.standings,edition:visibleEdition(),champion:data.champion_team_id})};
+     }
+   }
+   if(live()){render();msg('');}
  }
  const historicId=()=>editionMeta?.history.find(h=>h.edition===selectedEdition)?.tournament_id;
  const loadMatch=id=>call('sim12a_match',{p_tournament:historicId()||tid(),p_fixture:id});
@@ -91,7 +111,7 @@ export function mountTournament(host,ctx){
      <div class="actions form-line">${button('applyCustom',`Create Simulation ${currentEdition()+1}`)}${button('closeCustom','Cancel','','secondary')}</div>
    </section>`;
  }
- function render(){if(!live()||matchId)return;if(!boot){app.innerHTML='<p>Loading tournament…</p>';return;}if(!boot.active){app.innerHTML=`<div class="toolbar"><span class="chip">IPL simulation</span>${button('refresh','Refresh','','secondary')}</div>${setupHtml()}`;return;}if(!data)return;if(custom){app.innerHTML=customHtml();return;}app.innerHTML=`<div class="toolbar"><h2>🏆 Simulation ${e(visibleEdition())}</h2><div class="actions"><span class="chip">${e(data.mode)} · ${e(data.state)}</span>${button('refresh','Refresh','','secondary')}</div></div>${editionHtml()}<nav>${tournamentSections().map(k=>button('section',k,`data-value="${k}" aria-selected="${k===section}"`)).join('')}</nav>${section==='Matches'?matches():section==='Table'?table(['#','Team','P','W','L','NRR','Pts'],data.standings.map(x=>[x.rank,x.team_name,x.played,x.won,x.lost,fnum(x.nrr,3),x.points])):section==='Stats'?stats():section==='Fantasy'?(fantasyView?.id===activeFantasyId()?fantasyView.markup:'<p class="muted">Loading fantasy points…</p>'):`<div class="squad-grid">${data.standings.map(t=>`<div class="fixture"><h3>${e(t.team_name)}</h3>${ctx.getPlayers().filter(p=>p.owner_team===t.team_id&&p.status==='sold').map(p=>`<div>${e(p.name)} · ${e(p.role)} · ${e(p.nationality)}</div>`).join('')}</div>`).join('')}</div><p class="muted">Public auction squads only. Private XIs are shown in Matches when permitted.</p>`}`;}
+ function render(){if(!live()||matchId)return;if(!boot){app.innerHTML='<p>Loading tournament…</p>';return;}if(!boot.active){app.innerHTML=`<div class="toolbar"><span class="chip">IPL simulation</span>${button('refresh','Refresh','','secondary')}</div>${setupHtml()}`;return;}if(!data)return;if(custom){app.innerHTML=customHtml();return;}app.innerHTML=`<div class="toolbar"><h2>🏆 Simulation ${e(visibleEdition())}</h2><div class="actions"><span class="chip">${e(data.mode)} · ${e(data.state)}</span>${button('refresh','Refresh','','secondary')}</div></div>${editionHtml()}<nav>${tournamentSections().map(k=>button('section',k,`data-value="${k}" aria-selected="${k===section}"`)).join('')}</nav>${section==='Matches'?matches():section==='Table'?table(['#','Team','P','W','L','NRR','Pts'],data.standings.map(x=>[x.rank,x.team_name,x.played,x.won,x.lost,fnum(x.nrr,3),x.points])):section==='Stats'?stats():section==='Fantasy'?(fantasyView?.id===activeFantasyId()?fantasyView.markup:'<p class="muted">Loading fantasy points…</p>'):section==='Hall of Fame'?(hofView||'<p class="muted">Loading room records…</p>'):section==='Auction Review'?(reviewView?.edition===activeFantasyId()?reviewView.markup:'<p class="muted">Comparing auction fees with performances…</p>'):`<div class="squad-grid">${data.standings.map(t=>`<div class="fixture"><h3>${e(t.team_name)}</h3>${ctx.getPlayers().filter(p=>p.owner_team===t.team_id&&p.status==='sold').map(p=>`<div>${e(p.name)} · ${e(p.role)} · ${e(p.nationality)}</div>`).join('')}</div>`).join('')}</div><p class="muted">Public auction squads only. Private XIs are shown in Matches when permitted.</p>`}`;}
  async function refresh(force=false){
    if(!live())return;
    if(selectedEdition&&boot?.active){
@@ -115,7 +135,7 @@ export function mountTournament(host,ctx){
      if(d.state!=='completed'&&(fixedSelection(d)||f))x=await call('sim_get_xis',{p_tournament:b.tournament_id,p_fixture:fixedSelection(d)?null:f.fixture_id});
    }
    if(!live())return;
-   if(section==='Fantasy'&&(!d||d.state!=='completed'||(boot?.tournament_id&&boot.tournament_id!==b.tournament_id)))section='Matches';
+   if(['Fantasy','Auction Review'].includes(section)&&(!d||d.state!=='completed'||(boot?.tournament_id&&boot.tournament_id!==b.tournament_id)))section='Matches';
    boot=b;data=d;xis=x;editionMeta=h;syncDraft();
    const key=JSON.stringify([b,d,x,h]);
    if(force||key!==last){last=key;render();}
@@ -145,6 +165,15 @@ export function mountTournament(host,ctx){
  }if(a==='closeCustom'){custom=null;render();return;}if(a==='section'){
    if(!tournamentSections().includes(t.dataset.value))return;
    section=t.dataset.value;render();
+   if(['Hall of Fame','Auction Review'].includes(section))perform(async()=>{
+     const which=section;
+     try {await loadInsight(which);}
+     catch(err){
+       const error='<p class="muted">Results couldn’t be loaded. Try Refresh.</p>';
+       if(which==='Hall of Fame')hofView=error;else reviewView={edition:activeFantasyId(),markup:error};
+       render();throw err;
+     }
+   });
    if(section==='Fantasy'&&fantasyView?.id!==activeFantasyId())perform(async()=>{
      const id=activeFantasyId();
      try {const markup=await fantasyMarkup();if(live()&&id===activeFantasyId()){fantasyView={id,markup};render();msg('');}}
@@ -152,7 +181,13 @@ export function mountTournament(host,ctx){
    });
    return;
  }if(a==='stat'){stat=t.dataset.value;render();return;}if(['add','up','down','remove'].includes(a)&&draft){if(a==='add'){let id=$('addPlayer').value;if(id&&!draft.ids.includes(id)&&draft.ids.length<11)draft.ids.push(id);}else if(a==='remove'){let [id]=draft.ids.splice(i,1);if(draft.cap===id)draft.cap='';if(draft.wk===id)draft.wk='';}else{let j=i+(a==='up'?-1:1);if(j>=0&&j<draft.ids.length)[draft.ids[i],draft.ids[j]]=[draft.ids[j],draft.ids[i]];}dirty=true;render();return;}
- perform(async()=>{t.disabled=true;try{msg('');if(a==='legacy'){ctx.legacy();return;}if(a==='refresh'){await refresh(true);if(section==='Fantasy'&&data.state==='completed'){const id=activeFantasyId();const markup=await fantasyMarkup();if(live()&&id===activeFantasyId()){fantasyView={id,markup};render();}}return;}if(a==='back'){matchId=null;render();await refresh(true);return;}if(a==='matchFantasy'){
+ perform(async()=>{t.disabled=true;try{msg('');if(a==='legacy'){ctx.legacy();return;}if(a==='refresh'){await refresh(true);if(['Hall of Fame','Auction Review'].includes(section))await loadInsight(section);if(section==='Fantasy'&&data.state==='completed'){const id=activeFantasyId();const markup=await fantasyMarkup();if(live()&&id===activeFantasyId()){fantasyView={id,markup};render();}}return;}if(a==='back'){matchId=null;render();await refresh(true);return;}if(a==='hof-scorecard'){
+   if(section!=='Hall of Fame'||!t.dataset.tournament||!t.dataset.fixture)return;
+   const payload=await call('sim12a_match',{p_tournament:t.dataset.tournament,p_fixture:t.dataset.fixture});
+   if(!live())return;
+   const card=document.createElement('div');card.className='match-shell';mountScorecard(card,payload);
+   matchId=t.dataset.fixture;app.innerHTML=button('back','← Back to Hall of Fame','','secondary');app.append(card);return;
+ }if(a==='matchFantasy'){
    const f=data?.fixtures.find(x=>x.fixture_id===t.dataset.fixture&&x.status==='completed');
    if(!f)return;
    msg('Loading fantasy points…');
