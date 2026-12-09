@@ -1,0 +1,28 @@
+.cc-social-panel { color:#f0f1fa; background:#141c2b; border:1px solid #354154; border-radius:12px; padding:14px; margin:10px 0; }
+.cc-social-panel h2 { margin:0 0 7px; }
+.cc-social-panel h3 { margin:12px 0 5px; font-size:15px; }
+.cc-social-muted { color:#bac5d9; font-size:13px; }
+.cc-social-form,.cc-social-room { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin:8px 0; }
+.cc-social-panel label { font-weight:650; flex-basis:100%; }
+.cc-social-panel input,.cc-social-panel select { background:#0f1826; color:#f4f7ff; border:1px solid #57647b; border-radius:7px; padding:8px; min-width:0; flex:1; font-size:16px; }
+.cc-social-panel button,.cc-social-toast button,.cc-social-launch { cursor:pointer; }
+.cc-social-panel button,.cc-social-toast button,.cc-social-toast a { color:#eef4ff; background:#283851; border:1px solid #546783; border-radius:7px; padding:5px 9px; font-size:13px; min-height:31px; font-weight:650; }
+.cc-social-panel button:disabled { opacity:.55; cursor:not-allowed; }
+.cc-social-code { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:7px; margin:12px 0; }
+.cc-social-code code { font-size:15px; letter-spacing:.06em; color:#ffe085; display:block; }
+.cc-social-list { list-style:none; padding:0; margin:5px 0; }
+.cc-social-list li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding:5px 0; border-bottom:1px solid #354154; overflow-wrap:anywhere; }
+.cc-social-list a { color:#93e6ff; }
+.cc-social-actions { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+.cc-social-message { color:#a9eaff; margin:5px 0; }
+.cc-social-dialog { width:min(520px,calc(100vw - 22px)); max-height:85dvh; overflow:auto; border:1px solid #5a6980; border-radius:12px; color:#f0f1fa; background:#141c2b; }
+.cc-social-dialog::backdrop { background:#050914b0; }
+.cc-social-dialog .cc-social-panel { margin:0; border:0; }
+.cc-social-close { float:right; }
+.cc-social-toast { position:fixed; inset:calc(env(safe-area-inset-top,0px) + 12px) 12px auto auto; z-index:250; width:min(320px,calc(100vw - 24px)); pointer-events:none; text-align:left; }
+.cc-social-toast[hidden],.cc-social-panel [hidden],.cc-social-launch[hidden] { display:none!important; }
+.cc-social-toast-card { pointer-events:auto; background:#192638; color:#f1f4ff; padding:12px; border:1px solid #6e87a5; border-radius:12px; box-shadow:0 8px 32px #000a; overflow-wrap:anywhere; }
+.cc-social-toast-card p { margin:4px 0 7px; }
+.cc-social-kicker { font-size:11px; color:#9ae6fc; font-weight:750; }
+.cc-social-toast a { text-decoration:none; display:inline-flex; align-items:center; min-height:31px; background:#236884; }
+.cc-social-launch { margin-inline:5px; }

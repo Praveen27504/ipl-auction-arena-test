@@ -1,6 +1,10 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
-const db=createClient(SUPABASE_URL,SUPABASE_KEY);const $=id=>document.getElementById(id),app=$('app');
+const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+void import('../cricchaos-social.mjs').then(({mountSocial})=>{
+  mountSocial({client:db,gameHeader:document.querySelector('header .row')||document.querySelector('header')});
+}).catch(()=>{});
+const $=id=>document.getElementById(id),app=$('app');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=x=>String(x??'').replaceAll('_',' ');const fmt=x=>({all:'Mixed formats',odi:'ODI',test:'Test',t20i:'T20I',ipl:'IPL'}[x]||x);const mode=x=>({solo:'Solo Survival',head_to_head:'Multiplayer Points Battle',last_man_standing:'Last Man Standing',three_life_survival:'Three-Life Survival'}[x]||x);const notice=x=>$('notice').textContent=x||'';
 let user,room,state,epoch=0,busy=false,polling=false,skew=0,signature='',homeSeq=0;

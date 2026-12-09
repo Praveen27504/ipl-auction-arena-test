@@ -1,6 +1,10 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
+void import('../cricchaos-social.mjs').then(({mountSocial})=>{
+  mountSocial({client:db,gameHeader:document.querySelector('header .row')||document.querySelector('header')});
+}).catch(()=>{});
+
 const $=id=>document.getElementById(id),app=$('app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let user=null, room=null, state=null, role=null, channel=null, generation=0, busy=false, refreshing=false, queued=false, debounce=null, skew=0, signature='', timeoutBusy=false,lastTimeout=0, realtime='Connecting';
