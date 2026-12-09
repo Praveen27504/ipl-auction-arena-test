@@ -172,3 +172,20 @@ tbody tr:last-child td { border-bottom: 0; }
 .fixture-numbers { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; font-size:16px; }
 .fixture-score.won .fixture-numbers { font-weight:750; }
 .fixture-result { color:var(--teal); margin:5px 0 10px; }
+
+/* Tournament sections stay on a single compact rail, even on small phones. */
+#app .tournament-nav {
+  display:flex; flex-wrap:nowrap; align-items:center; gap:clamp(3px,0.8vw,8px);
+  overflow-x:auto; max-width:100%; padding:2px 1px 5px; scrollbar-width:thin;
+}
+#app .tournament-nav button {
+  flex:0 0 auto; white-space:nowrap; min-width:0; min-height:34px; margin:0;
+  padding:5px clamp(5px,1.1vw,13px); font-size:clamp(11px,2.8vw,14px); line-height:1.2;
+}
+.tournament-news { margin-block:10px; }
+.news-eyebrow { color:var(--teal); font-size:12px; font-weight:650; }
+.news-article p { margin:4px 0 6px; }
+@media(max-width:420px) {
+  #app .tournament-nav { gap:2px; }
+  #app .tournament-nav button { font-size:10px; padding-inline:4px; min-height:36px; }
+}
