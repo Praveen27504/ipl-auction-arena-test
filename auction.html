@@ -99,6 +99,396 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://lxcqwkuffbnhcjnxxsqv.supabase.co';
 const SUPABASE_KEY='sb_publishable_64j_PXrDnDkAbpuAk4EQ6A_AFv1japi';
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=x=>'₹'+Number(x||0).toFixed(2)+' Cr';
+const classicAuctionPortraits={
+  "IN:amit mishra": {
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Amit_Mishra.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "source": "https://commons.wikimedia.org/wiki/File:Amit_Mishra.jpg",
+    "artist": "Harrias",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "File:Amit_Mishra.jpg"
+  },
+  "OS:andrew symonds": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Andrew_symonds_%28cropped%29.jpg/500px-Andrew_symonds_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Andrew_symonds_(cropped).jpg",
+    "artist": "Privatemusings",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "File:Andrew_symonds_(cropped).jpg"
+  },
+  "OS:ben hilfenhaus": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Ben_Hilfenhaus_2009.jpg/500px-Ben_Hilfenhaus_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Ben_Hilfenhaus_2009.jpg",
+    "artist": "Chris Brown",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "file": "File:Ben_Hilfenhaus_2009.jpg"
+  },
+  "OS:cameron green": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Cameron_Green_fielding_Boxing_Day_2022_%28cropped%29.jpg/500px-Cameron_Green_fielding_Boxing_Day_2022_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Cameron_Green_fielding_Boxing_Day_2022_(cropped).jpg",
+    "artist": "WikiWanderer261",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "File:Cameron Green fielding Boxing Day 2022 (cropped).jpg"
+  },
+  "OS:dale steyn": {
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Dale_Steyn_YM.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "source": "https://commons.wikimedia.org/wiki/File:Dale_Steyn_YM.jpg",
+    "artist": "YellowMonkey/Blnguyen",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "File:Dale_Steyn_YM.jpg"
+  },
+  "OS:david hussey": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/David_Hussey_2.jpg/500px-David_Hussey_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:David_Hussey_2.jpg",
+    "artist": "YellowMonkey/Blnguyen",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "File:David_Hussey_2.jpg"
+  },
+  "OS:david wiese": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/DAVID_WIESE_%2815702924581%29.jpg/500px-DAVID_WIESE_%2815702924581%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:DAVID_WIESE_(15702924581).jpg",
+    "artist": "NAPARAZZI",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "File:DAVID_WIESE_(15702924581).jpg"
+  },
+  "IN:dinesh karthik": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Dinesh.Karthik.jpg/500px-Dinesh.Karthik.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Dinesh.Karthik.jpg",
+    "artist": "Anand Anil",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "File:Dinesh.Karthik.jpg"
+  },
+  "IN:gautam gambhir": {
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Gautam_Gambhir_%28IPL_2014%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "source": "https://commons.wikimedia.org/wiki/File:Gautam_Gambhir_(IPL_2014).jpg",
+    "artist": "Kolkata Knight Riders - Official",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "file": "File:Gautam_Gambhir_(IPL_2014).jpg"
+  },
+  "OS:hashim amla": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Hashim_Amla.jpg/500px-Hashim_Amla.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Hashim_Amla.jpg",
+    "artist": "YellowMonkey/Blnguyen",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "File:Hashim_Amla.jpg"
+  },
+  "OS:imran tahir": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Imran_Tahir.jpg/500px-Imran_Tahir.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Imran_Tahir.jpg",
+    "artist": "Harrias",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "File:Imran_Tahir.jpg"
+  },
+  "OS:jake fraser-mcgurk": {
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/260328_D3_Jake_Fraser-McGurk_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "source": "https://commons.wikimedia.org/wiki/File:260328_D3_Jake_Fraser-McGurk_01.jpg",
+    "artist": "DustyNail",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "File:260328_D3_Jake_Fraser-McGurk_01.jpg"
+  },
+  "OS:jamie overton": {
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Jamie_Overton.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "source": "https://commons.wikimedia.org/wiki/File:Jamie_Overton.jpg",
+    "artist": "Harrias",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "File:Jamie_Overton.jpg"
+  },
+  "IN:jasprit bumrah": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Jasprit_Bumrah_%282%29.jpg/500px-Jasprit_Bumrah_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Jasprit_Bumrah_(2).jpg",
+    "artist": "CRICKETNEXT",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "file": "File:Jasprit Bumrah (2).jpg"
+  },
+  "OS:josh hazlewood": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/JOSH_HAZLEWOOD_%286310529933%29.jpg/500px-JOSH_HAZLEWOOD_%286310529933%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:JOSH_HAZLEWOOD_(6310529933).jpg",
+    "artist": "NAPARAZZI",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "File:JOSH HAZLEWOOD (6310529933).jpg"
+  },
+  "OS:jp duminy": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/JP_DUMINY_%2815681049126%29.jpg/500px-JP_DUMINY_%2815681049126%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:JP_DUMINY_(15681049126).jpg",
+    "artist": "NAPARAZZI",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "File:JP_DUMINY_(15681049126).jpg"
+  },
+  "IN:khaleel ahmed": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/2_29_Khaleel_mugshot.jpg/500px-2_29_Khaleel_mugshot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:2_29_Khaleel_mugshot.jpg",
+    "artist": "Dave Morton",
+    "license": "Public domain",
+    "license_url": "",
+    "file": "File:2_29_Khaleel_mugshot.jpg"
+  },
+  "OS:kieron pollard": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Kieron_pollard_training_%28cropped%29.jpg/500px-Kieron_pollard_training_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Kieron_pollard_training_(cropped).jpg",
+    "artist": "Harrias",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "File:Kieron pollard training (cropped).jpg"
+  },
+  "OS:lasith malinga": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Lasith_Malinga_signing.jpg/500px-Lasith_Malinga_signing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Lasith_Malinga_signing.jpg",
+    "artist": "paddynapper",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "File:Lasith Malinga signing.jpg"
+  },
+  "IN:manoj tiwary": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Manoj_Tiwary.jpg/500px-Manoj_Tiwary.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Manoj_Tiwary.jpg",
+    "artist": "Blnguyen",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "File:Manoj_Tiwary.jpg"
+  },
+  "OS:marco jansen": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Marco_Jansen_2022.jpg/500px-Marco_Jansen_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Marco_Jansen_2022.jpg",
+    "artist": "Storm machine",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "File:Marco Jansen 2022.jpg"
+  },
+  "OS:marcus stoinis": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/2018.01.21.15.22.25-Stoinis_%2839081521620%29.jpg/500px-2018.01.21.15.22.25-Stoinis_%2839081521620%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:2018.01.21.15.22.25-Stoinis_(39081521620).jpg",
+    "artist": "www.davidmolloyphotography.com from Sydney, Australia",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "file": "File:2018.01.21.15.22.25-Stoinis_(39081521620).jpg"
+  },
+  "OS:mitchell marsh": {
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Mitchell_Marsh.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "source": "https://commons.wikimedia.org/wiki/File:Mitchell_Marsh.jpg",
+    "artist": "www.davidmolloyphotography.com",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "file": "File:Mitchell_Marsh.jpg"
+  },
+  "OS:mitchell starc": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Mitchell_Starc_fielding_2021_%28cropped%29.jpg/500px-Mitchell_Starc_fielding_2021_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Mitchell_Starc_fielding_2021_(cropped).jpg",
+    "artist": "SirWellsy99",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "File:Mitchell Starc fielding 2021 (cropped).jpg"
+  },
+  "OS:moeen ali": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg/500px-2018.01.06.17.47.32-Moeen_Ali_%2838876905344%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:2018.01.06.17.47.32-Moeen_Ali_(38876905344)_(cropped).jpg",
+    "artist": "www.davidmolloyphotography.com from Sydney, Australia",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "file": "File:2018.01.06.17.47.32-Moeen_Ali_(38876905344)_(cropped).jpg"
+  },
+  "IN:mohammed shami": {
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Mohammed_Shami_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "source": "https://commons.wikimedia.org/wiki/File:Mohammed_Shami_(cropped).jpg",
+    "artist": "CRICKETNEXT",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "file": "File:Mohammed Shami (cropped).jpg"
+  },
+  "IN:robin uthappa": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Robin_Uthappa_1.jpg/500px-Robin_Uthappa_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Robin_Uthappa_1.jpg",
+    "artist": "Kolkata Knight Riders - Official",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "file": "File:Robin_Uthappa_1.jpg"
+  },
+  "OS:ryan rickelton": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/2_40_Ryan_Rickleton.jpg/500px-2_40_Ryan_Rickleton.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:2_40_Ryan_Rickleton.jpg",
+    "artist": "Dave Morton",
+    "license": "Public domain",
+    "license_url": "",
+    "file": "File:2_40_Ryan_Rickleton.jpg"
+  },
+  "OS:ryan ten doeschate": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Ryan_ten_doeschate.jpg/500px-Ryan_ten_doeschate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Ryan_ten_doeschate.jpg",
+    "artist": "Kroome111",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "file": "File:Ryan_ten_doeschate.jpg"
+  },
+  "OS:shane watson": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/SHANE_WATSON_%2811705862116%29.jpg/500px-SHANE_WATSON_%2811705862116%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:SHANE_WATSON_(11705862116).jpg",
+    "artist": "NAPARAZZI",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "File:SHANE_WATSON_(11705862116).jpg"
+  },
+  "IN:shikhar dhawan": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/SHIKHAR_DHAWAN_%2816005494418%29.jpg/500px-SHIKHAR_DHAWAN_%2816005494418%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:SHIKHAR_DHAWAN_(16005494418).jpg",
+    "artist": "NAPARAZZI",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "File:SHIKHAR_DHAWAN_(16005494418).jpg"
+  },
+  "IN:shreyas gopal": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Rajasthan_Royals_player_Shreyas_Gopal_in_a_post-match_presentation_during_2019_Indian_Premier_League.png/500px-Rajasthan_Royals_player_Shreyas_Gopal_in_a_post-match_presentation_during_2019_Indian_Premier_League.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Rajasthan_Royals_player_Shreyas_Gopal_in_a_post-match_presentation_during_2019_Indian_Premier_League.png",
+    "artist": "CRICKETNEXT",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "file": "File:Rajasthan_Royals_player_Shreyas_Gopal_in_a_post-match_presentation_during_2019_Indian_Premier_League.png"
+  },
+  "OS:sunil narine": {
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Sunil_Narine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "source": "https://commons.wikimedia.org/wiki/File:Sunil_Narine.jpg",
+    "artist": "Kolkata Knight Riders - Official",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "file": "File:Sunil_Narine.jpg"
+  },
+  "IN:suryansh shedge": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Suryansh_Shedge.jpg/500px-Suryansh_Shedge.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Suryansh_Shedge.jpg",
+    "artist": "Unknown authorUnknown author",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "file": "File:Suryansh_Shedge.jpg"
+  },
+  "IN:swapnil asnodkar": {
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Swapnil_asnodkar_With_Rashid_Zirak_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "source": "https://commons.wikimedia.org/wiki/File:Swapnil_asnodkar_With_Rashid_Zirak_(cropped).jpg",
+    "artist": "Akshayparmar.gu",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "File:Swapnil_asnodkar_With_Rashid_Zirak_(cropped).jpg"
+  },
+  "OS:tillakaratne dilshan": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Tillakaratne_Dilshan_portrait.jpg/500px-Tillakaratne_Dilshan_portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:Tillakaratne_Dilshan_portrait.jpg",
+    "artist": "TM_Dlshan_and_Kumar_Sangakkara.jpg: paddynapper\nderivative work: \u2248\u00a0Chamal\u00a0talk \u00a4",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "File:Tillakaratne_Dilshan_portrait.jpg"
+  },
+  "OS:trent boult": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/2018.02.03.22.23.14-AUSvNZL_T20_AUS_innings%2C_SCG_%2839533156665%29.jpg/500px-2018.02.03.22.23.14-AUSvNZL_T20_AUS_innings%2C_SCG_%2839533156665%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "source": "https://commons.wikimedia.org/wiki/File:2018.02.03.22.23.14-AUSvNZL_T20_AUS_innings,_SCG_(39533156665).jpg",
+    "artist": "www.davidmolloyphotography.com from Sydney, Australia",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "file": "File:2018.02.03.22.23.14-AUSvNZL_T20_AUS_innings,_SCG_(39533156665).jpg"
+  },
+  "IN:vinay kumar": {
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Vinay_Kumar_%28cricketer%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "source": "https://commons.wikimedia.org/wiki/File:Vinay_Kumar_(cricketer).jpg",
+    "artist": "Kolkata Knight Riders - Official",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "file": "File:Vinay_Kumar_(cricketer).jpg"
+  },
+  "IN:cheteshwar pujara": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/CHETESHWAR_PUJARA_%2816006897989%29.jpg/500px-CHETESHWAR_PUJARA_%2816006897989%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:CHETESHWAR_PUJARA_(16006897989).jpg",
+    "artist": "NAPARAZZI",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "File:CHETESHWAR PUJARA (16006897989).jpg"
+  },
+  "OS:eoin morgan": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Eoin_Morgan_2.jpg/500px-Eoin_Morgan_2.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Eoin_Morgan_2.jpg",
+    "artist": "CRICKETNEXT",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "file": "File:Eoin_Morgan_2.jpg"
+  },
+  "IN:harbhajan singh": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Harbhajan_Singh%27s_Pepsi_promotional_event_%27Change_The_Game%27.jpg/500px-Harbhajan_Singh%27s_Pepsi_promotional_event_%27Change_The_Game%27.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Harbhajan_Singh%27s_Pepsi_promotional_event_%27Change_The_Game%27.jpg",
+    "artist": "Bollywood Hungama\n",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "file": "File:Harbhajan Singh's Pepsi promotional event 'Change The Game'.jpg"
+  },
+  "OS:kevin pietersen": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Kevin_Pietersen_2014.jpg/500px-Kevin_Pietersen_2014.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kevin_Pietersen_2014.jpg",
+    "artist": "NAPARAZZI",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "File:Kevin_Pietersen_2014.jpg"
+  },
+  "OS:lockie ferguson": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Lockie_Ferguson.jpg/500px-Lockie_Ferguson.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Lockie_Ferguson.jpg",
+    "artist": "CRICKETNEXT",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "file": "File:Lockie_Ferguson.jpg"
+  },
+  "OS:mahela jayawardene": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Mahela_Jayawardene_3.JPG/500px-Mahela_Jayawardene_3.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Mahela_Jayawardene_3.JPG",
+    "artist": "Amal316",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "file": "File:Mahela_Jayawardene_3.JPG"
+  },
+  "IN:munaf patel": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Munaf_Patel_2.jpg/500px-Munaf_Patel_2.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Munaf_Patel_2.jpg",
+    "artist": "Blnguyen",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "File:Munaf_Patel_2.jpg"
+  },
+  "OS:rilee rossouw": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/RILEE_ROSSOUW_%2815706681502%29.jpg/500px-RILEE_ROSSOUW_%2815706681502%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:RILEE_ROSSOUW_(15706681502).jpg",
+    "artist": "NAPARAZZI",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "file": "File:RILEE_ROSSOUW_(15706681502).jpg"
+  },
+  "OS:sanath jayasuriya": {
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Sanath_jayasuriya_portrait.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sanath_jayasuriya_portrait.jpg",
+    "artist": "User:Chamal_N",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "file": "File:Sanath_jayasuriya_portrait.jpg"
+  }
+};
+function auctionPortrait(player, format){
+ if(!player)return {};
+ const key=player.nationality+':'+player.name.trim().toLowerCase().replace(/\s+/g,' ');
+ const standard=format==='ipl_classic_325'?classicAuctionPortraits[key]:null;
+ const url=player.photo_url?.trim()||standard?.photo_url;
+ return {url,credit:url===standard?.photo_url?standard:null};
+}
+function auctionPortraitCredit(credit){
+ if(!credit)return '';
+ const license=credit.license_url?`<a href="${esc(credit.license_url)}" target="_blank" rel="noopener noreferrer">${esc(credit.license)}</a>`:esc(credit.license);
+ return `<small class="muted" style="display:block;margin-top:6px;overflow-wrap:anywhere"><a href="${esc(credit.source)}" title="${esc(credit.file)}" target="_blank" rel="noopener noreferrer">Photo</a> by ${esc(credit.artist)} · ${license} · cropped for display</small>`;
+}
 let lastResultKey=null, resultTimeout=null, autoNominateTimeout=null, bidPending=false; let serverTimeOffset=performance.timeOrigin; let db,me,room,teams=[],players=[],bids=[],channel,tab='auction',roomCode=(new URLSearchParams(location.search).get('room')||localStorage.getItem('ipl-live-code')),displayName=localStorage.getItem('ipl-live-name')||'Guest';
 let reauctionPolls=[],reauctionQueue=[],reauctionBusy=false,reauctionLastFetch=0,reauctionPollError='';
 async function refreshReauction(force=false){
@@ -613,12 +1003,13 @@ let next=active?(room.high_bid===null?Number(active.base):Number(room.high_bid)+
  poolButton.onclick=()=>{if($('apexPoolDrawer').hidden)openPoolDrawer();else closePoolDrawer();};
 
  const initials=active?.name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('')||'';
+ const portrait=auctionPortrait(active,room.auction_format);
  const currentLotHtml=active?`<div class="apex-lot-overview"><div class="apex-player apex-player-head">
    <div class="apex-player-portrait" aria-hidden="true">
     <span class="apex-player-initials">${esc(initials)}</span>
-    ${active.photo_url?`<img src="${esc(active.photo_url)}" alt="" loading="eager" referrerpolicy="no-referrer" onerror="this.hidden=true">`:''}
+    ${portrait.url?`<img src="${esc(portrait.url)}" alt="" loading="eager" referrerpolicy="no-referrer" onerror="this.hidden=true">`:''}
    </div>
-   <div class="apex-player-info"><h3 class="apex-player-name">${esc(active.name)}</h3>${originTag(active)}</div>
+   <div class="apex-player-info"><h3 class="apex-player-name">${esc(active.name)}</h3>${originTag(active)}${auctionPortraitCredit(portrait.credit)}</div>
   </div>
  <div class="apex-bid-dock ${mine?'apex-dock-live':''}"><div class="apex-bid-summary"><div><div class="apex-kicker">${room.high_bid===null?'OPENING PRICE':'CURRENT BID'}</div><div class="hero gold apex-bid-value">${fmt(room.high_bid??active.base)}</div><small>Leading: <b>${leading?esc(leading.name):'No bids yet'}</b> · Base ${fmt(active.base)}</small></div><div class="stat apex-timer"><div class="muted small">TIME LEFT</div><div class="hero gold" id="countdown">${countdownLabel()}</div></div></div>${mine?`<div class="apex-bid-wallet"><b>${esc(mine.name)}</b> · ${fmt(mine.balance)} left · OS ${overseasCount(mine)}/${overseasLimit()}</div>${playerOrigin(active)==='OS'&&overseasCount(mine)>=overseasLimit()?'<p class="error small">Overseas player limit reached. You cannot bid.</p>':''}<div class="row apex-bid-buttons">${[0.25,0.5,1,2].map(step=>{const amount=room.high_bid===null?Number(active.base)+step-0.25:Number(room.high_bid)+step;const unavailable=room.auction_paused||room.auction_ended||room.high_team===mine.id||amount>Number(mine.balance)||(playerOrigin(active)==='OS'&&overseasCount(mine)>=overseasLimit())||playerOrigin(active)==='?'||ownedCount(mine)>=Number(room.squad_max||25)||new Date(room.bid_deadline).getTime()<=serverNow();return `<button class="bid-choice" data-bid-step="${step}" ${unavailable?'disabled':''}>${room.high_bid===null?`OPEN +₹${step.toFixed(2)}`:`+₹${step.toFixed(2)}`} · ${fmt(amount)}</button>`}).join('')}</div>`:''}</div></div>${mine?'':'<p class="apex-eligibility muted small">Only franchise managers can bid.</p>'}<div class="apex-live-stats">${auctionStats(active)}</div>`:`<p class="muted">Waiting for host to nominate the next player.</p>${room.last_result?`<div class="stat"><b>Last result: ${esc(room.last_result.outcome).toUpperCase()}</b><p>${esc(players.find(p=>p.id===room.last_result.player_id)?.name||'Player')} ${room.last_result.team?'→ '+esc(room.last_result.team)+' · '+fmt(room.last_result.amount):''}</p></div>`:''}`;
  const hadActive=!!$('panel').querySelector('.apex-player-head');
