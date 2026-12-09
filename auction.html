@@ -825,7 +825,85 @@ $('leaveBtn').onclick=async()=>{closePoolDrawer();if(room)sessionStorage.setItem
 let settlementBusy = false;
 let lastSettlementAttempt = 0;
 
+let audioContext, audioGain, audioSnapshot, nextMusicNote=0, musicStep=0;
+const musicNotes=[110,165,220,165,130.81,196,261.63,196];
+const auctionCues={
+ nominated:[261.63,392], bid:[523.25], warning:[659.25],
+ sold:[392,523.25,659.25,783.99], unsold:[261.63,196]
+};
+
+async function unlockAuctionAudio(event){
+ if(!event.isTrusted||!room||!me||profileOpen||tab!=='auction'||audioContext?.state==='running')return;
+ try{
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine)return;
+  if(!audioContext){
+   audioContext=new AudioEngine();
+   audioGain=audioContext.createGain();
+   audioGain.gain.value=0.65;
+   audioGain.connect(audioContext.destination);
+  }
+  await audioContext.resume();
+  nextMusicNote=0;
+ }catch{
+  // A later user gesture can retry audio without interrupting the auction.
+ }
+}
+document.addEventListener('click',unlockAuctionAudio,true);
+document.addEventListener('keydown',unlockAuctionAudio,true);
+
+function auctionTone(frequency,start,duration,volume){
+ if(audioContext?.state!=='running')return;
+ const oscillator=audioContext.createOscillator(), envelope=audioContext.createGain();
+ oscillator.type='sine';
+ oscillator.frequency.value=frequency;
+ envelope.gain.setValueAtTime(0.001,start);
+ envelope.gain.exponentialRampToValueAtTime(volume,start+0.02);
+ envelope.gain.exponentialRampToValueAtTime(0.001,start+duration);
+ oscillator.connect(envelope);
+ envelope.connect(audioGain);
+ oscillator.onended=()=>{oscillator.disconnect();envelope.disconnect();};
+ oscillator.start(start);
+ oscillator.stop(start+duration);
+}
+
+function auctionCue(name){
+ if(audioContext?.state!=='running')return;
+ auctionCues[name].forEach((note,index)=>auctionTone(note,audioContext.currentTime+index*0.105,0.17,0.12));
+}
+
+function updateAuctionAudio(){
+ const visible=room&&me&&!profileOpen&&tab==='auction'&&!document.hidden;
+ if(!visible){audioSnapshot=null;return;}
+ const snapshot={
+  roomId:room.id, player:room.current_player, bid:room.high_bid,
+  deadline:room.bid_deadline, serial:room.result_serial??0,
+  warning:false
+ };
+ const previous=audioSnapshot?.roomId===room.id?audioSnapshot:null;
+ audioSnapshot=snapshot;
+ if(previous&&snapshot.serial>previous.serial&&auctionCues[room.last_result?.outcome]){
+  auctionCue(room.last_result.outcome);
+ }
+ if(room.phase!=='auction'||room.auction_paused||room.auction_ended||!snapshot.player)return;
+ const remaining=Date.parse(snapshot.deadline)-Date.now()-clockSkew;
+ if(!(remaining>0))return;
+ if(previous&&snapshot.player!==previous.player)auctionCue('nominated');
+ else if(previous&&snapshot.bid!==previous.bid&&snapshot.bid!==null)auctionCue('bid');
+ snapshot.warning=previous?.player===snapshot.player&&previous.deadline===snapshot.deadline&&previous.warning;
+ if(remaining<=3000&&!snapshot.warning){
+  snapshot.warning=true;
+  if(previous)auctionCue('warning');
+ }
+ if(audioContext?.state==='running'&&audioContext.currentTime>=nextMusicNote){
+  const now=audioContext.currentTime;
+  auctionTone(musicNotes[musicStep++%musicNotes.length],now,0.25,0.04);
+  nextMusicNote=now+0.34;
+ }
+}
+
 async function tick() {
+  updateAuctionAudio();
   if (!room || !room.current_player || room.auction_paused || room.auction_ended || !room.bid_deadline) return;
 
   const ms = Math.max(
