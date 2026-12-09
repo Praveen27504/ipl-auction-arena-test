@@ -159,3 +159,13 @@ tbody tr:last-child td { border-bottom: 0; }
   #app .hero .scores > div { padding: 10px; }
   #app .stats-nav button { font-size: 12px; padding-inline: 5px; }
 }
+
+/* Regulation innings summary on completed schedule cards. */
+.fixture-scores { list-style:none; padding:0; margin:8px 0 10px; border-block:1px solid var(--line); }
+.fixture-score { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; padding:5px 2px; }
+.fixture-score + .fixture-score { border-top:1px solid var(--line); }
+.fixture-side { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 8px; min-width:0; overflow-wrap:anywhere; }
+.fixture-win { color:var(--green); font-size:11px; font-weight:750; }
+.fixture-numbers { color:var(--muted); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.fixture-numbers b { color:var(--cc-text,#eef0fa); font-size:16px; }
+.fixture-score.won .fixture-numbers b { color:var(--green); }
