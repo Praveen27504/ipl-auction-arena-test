@@ -160,12 +160,15 @@ tbody tr:last-child td { border-bottom: 0; }
   #app .stats-nav button { font-size: 12px; padding-inline: 5px; }
 }
 
-/* Regulation innings summary on completed schedule cards. */
-.fixture-scores { list-style:none; padding:0; margin:8px 0 10px; border-block:1px solid var(--line); }
-.fixture-score { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; padding:5px 2px; }
-.fixture-score + .fixture-score { border-top:1px solid var(--line); }
-.fixture-side { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 8px; min-width:0; overflow-wrap:anywhere; }
-.fixture-win { color:var(--green); font-size:11px; font-weight:750; }
-.fixture-numbers { color:var(--muted); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.fixture-numbers b { color:var(--cc-text,#eef0fa); font-size:16px; }
-.fixture-score.won .fixture-numbers b { color:var(--green); }
+/* Match-list result: stage, teams and totals, then one outcome line. */
+.fixture-heading { color:var(--muted); font-size:13px; }
+.fixture-scores { list-style:none; padding:0; margin:8px 0 2px; }
+.fixture-score { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; padding:4px 0; color:var(--muted); }
+.fixture-score.won { color:var(--cc-text,#eef0fa); }
+.fixture-side { display:grid; grid-template-columns:29px minmax(0,1fr); gap:9px; align-items:center; min-width:0; overflow-wrap:anywhere; }
+.fixture-team-mark { display:grid; place-items:center; width:29px; min-height:23px; border-radius:4px; color:#101424; font-size:10px; font-weight:900; letter-spacing:.02em; background:#95d9ff; }
+.fixture-team-mark.mark-1 { background:#fed67d; }.fixture-team-mark.mark-2 { background:#f8aac8; }
+.fixture-team-mark.mark-3 { background:#b9aafa; }.fixture-team-mark.mark-4 { background:#9be3b5; }.fixture-team-mark.mark-5 { background:#ffc2a0; }
+.fixture-numbers { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; font-size:16px; }
+.fixture-score.won .fixture-numbers { font-weight:750; }
+.fixture-result { color:var(--teal); margin:5px 0 10px; }
