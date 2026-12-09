@@ -1,0 +1,37 @@
+/* Separate auction-chat DOM: not replaced by live bid refreshes. */
+#ccAuctionChat[hidden],#ccAuctionChatToggle[hidden],#ccAuctionChat [hidden]{display:none!important}
+#ccAuctionChatToggle { min-height:34px; font-size:12px; white-space:nowrap; }
+#ccAuctionChatShell { min-width:0; }
+#ccAuctionChatShell.cc-auction-chat-open { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; align-items:start; }
+#ccAuctionChatShell #panel { min-width:0; }
+#ccAuctionChat {
+ display:flex; flex-direction:column; min-width:0; order:-1; max-height:min(440px,48dvh);
+ padding:10px; background:var(--auction-surface,#111827); border:1px solid var(--auction-line,#303a50);
+ border-radius:12px; color:#eef0fa; overflow:hidden; box-shadow:0 8px 24px #0004;
+}
+@media(min-width:1250px) {
+ #ccAuctionChatShell.cc-auction-chat-open {grid-template-columns:minmax(0,1fr) minmax(278px,22vw);}
+ #ccAuctionChat {order:0; max-height:min(650px,70dvh);}
+}
+.cc-chat-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.cc-chat-head h2 { margin:0; font-size:16px; }
+.cc-chat-head button { padding:4px 10px; min-height:30px; }
+.cc-chat-status { font-size:11px; color:var(--auction-cyan,#67e8f9); }
+.cc-chat-feed { min-height:45px; overflow:auto; overscroll-behavior:contain; list-style:none; margin:8px 0; padding:0 4px 0 0; }
+.cc-chat-line,.cc-chat-sale { padding:7px 8px; margin:0 0 5px; border-radius:8px; background:#192438; overflow-wrap:anywhere; }
+.cc-chat-mine { border-left:2px solid var(--auction-cyan,#67e8f9); }
+.cc-chat-sale { border:1px solid #6b5837; background:#251f22; }
+.cc-chat-meta { display:flex; justify-content:space-between; gap:7px; font-size:11px; color:#c4cbe0; }
+.cc-chat-meta time { white-space:nowrap; }
+.cc-chat-sale .cc-chat-meta b { color:var(--auction-gold,#fed053); }
+#ccAuctionChat p { margin:4px 0; font-size:13px; }
+.cc-sale-reactions { display:flex; gap:4px; flex-wrap:wrap; margin-top:5px; }
+.cc-sale-reactions button { padding:3px 7px; min-height:28px; border:1px solid #4a4a67; background:#2c3046; color:#fff; border-radius:7px; font-size:12px; margin:0; }
+.cc-sale-reactions button[aria-pressed=true] { border-color:var(--auction-cyan,#67e8f9); background:#20465b; }
+.cc-sale-reactions button:disabled { opacity:.55; }
+.cc-chat-empty,.cc-chat-readonly { color:#c4cbe0; font-size:12px; }
+.cc-chat-form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px; margin:3px 0 0; }
+#ccAuctionChat input { min-width:0; margin:0; padding:7px; font-size:16px; }
+.cc-chat-form button { padding:6px 9px; margin:0; }
+.cc-chat-error { color:#ffb3c7; }
+.cc-chat-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
