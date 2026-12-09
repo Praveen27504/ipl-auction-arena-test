@@ -99,7 +99,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://lxcqwkuffbnhcjnxxsqv.supabase.co';
 const SUPABASE_KEY='sb_publishable_64j_PXrDnDkAbpuAk4EQ6A_AFv1japi';
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=x=>'₹'+Number(x||0).toFixed(2)+' Cr';
-let lastResultKey=null, resultTimeout=null, autoNominateTimeout=null, bidPending=false; let clockSkew=0; let db,me,room,teams=[],players=[],bids=[],channel,tab='auction',roomCode=(new URLSearchParams(location.search).get('room')||localStorage.getItem('ipl-live-code')),displayName=localStorage.getItem('ipl-live-name')||'Guest';
+let lastResultKey=null, resultTimeout=null, autoNominateTimeout=null, bidPending=false; let serverTimeOffset=performance.timeOrigin; let db,me,room,teams=[],players=[],bids=[],channel,tab='auction',roomCode=(new URLSearchParams(location.search).get('room')||localStorage.getItem('ipl-live-code')),displayName=localStorage.getItem('ipl-live-name')||'Guest';
 let reauctionPolls=[],reauctionQueue=[],reauctionBusy=false,reauctionLastFetch=0,reauctionPollError='';
 async function refreshReauction(force=false){
  if(!room||!me||reauctionBusy)return;
@@ -131,7 +131,7 @@ function renderReauctionWidget(){
  const open=reauctionPolls.find(p=>p.status==='open');
  const recent=reauctionPolls.slice(0,4);
  const playerName=id=>players.find(p=>p.id===id)?.name||'Player';
- const seconds=open?Math.max(0,Math.ceil((new Date(open.deadline).getTime()-Date.now()-clockSkew)/1000)):0;
+ const seconds=open?Math.max(0,Math.ceil((new Date(open.deadline).getTime()-serverNow())/1000)):0;
  const existingSelect=$('reauctionPlayerSelect');const selected=existingSelect?.value||'';
  // Preserve the host's native dropdown while it is being used.
  if(existingSelect&&document.activeElement===existingSelect)return;
@@ -620,7 +620,7 @@ let next=active?(room.high_bid===null?Number(active.base):Number(room.high_bid)+
    </div>
    <div class="apex-player-info"><h3 class="apex-player-name">${esc(active.name)}</h3>${originTag(active)}</div>
   </div>
- <div class="apex-bid-dock ${mine?'apex-dock-live':''}"><div class="apex-bid-summary"><div><div class="apex-kicker">${room.high_bid===null?'OPENING PRICE':'CURRENT BID'}</div><div class="hero gold apex-bid-value">${fmt(room.high_bid??active.base)}</div><small>Leading: <b>${leading?esc(leading.name):'No bids yet'}</b> · Base ${fmt(active.base)}</small></div><div class="stat apex-timer"><div class="muted small">TIME LEFT</div><div class="hero gold" id="countdown">${room.auction_paused?'PAUSED':'--'}</div></div></div>${mine?`<div class="apex-bid-wallet"><b>${esc(mine.name)}</b> · ${fmt(mine.balance)} left · OS ${overseasCount(mine)}/${overseasLimit()}</div>${playerOrigin(active)==='OS'&&overseasCount(mine)>=overseasLimit()?'<p class="error small">Overseas player limit reached. You cannot bid.</p>':''}<div class="row apex-bid-buttons">${[0.25,0.5,1,2].map(step=>{const amount=room.high_bid===null?Number(active.base)+step-0.25:Number(room.high_bid)+step;const unavailable=room.auction_paused||room.auction_ended||room.high_team===mine.id||amount>Number(mine.balance)||(playerOrigin(active)==='OS'&&overseasCount(mine)>=overseasLimit())||playerOrigin(active)==='?'||ownedCount(mine)>=Number(room.squad_max||25)||new Date(room.bid_deadline).getTime()<=Date.now()+clockSkew;return `<button class="bid-choice" data-bid-step="${step}" ${unavailable?'disabled':''}>${room.high_bid===null?`OPEN +₹${step.toFixed(2)}`:`+₹${step.toFixed(2)}`} · ${fmt(amount)}</button>`}).join('')}</div>`:''}</div></div>${mine?'':'<p class="apex-eligibility muted small">Only franchise managers can bid.</p>'}<div class="apex-live-stats">${auctionStats(active)}</div>`:`<p class="muted">Waiting for host to nominate the next player.</p>${room.last_result?`<div class="stat"><b>Last result: ${esc(room.last_result.outcome).toUpperCase()}</b><p>${esc(players.find(p=>p.id===room.last_result.player_id)?.name||'Player')} ${room.last_result.team?'→ '+esc(room.last_result.team)+' · '+fmt(room.last_result.amount):''}</p></div>`:''}`;
+ <div class="apex-bid-dock ${mine?'apex-dock-live':''}"><div class="apex-bid-summary"><div><div class="apex-kicker">${room.high_bid===null?'OPENING PRICE':'CURRENT BID'}</div><div class="hero gold apex-bid-value">${fmt(room.high_bid??active.base)}</div><small>Leading: <b>${leading?esc(leading.name):'No bids yet'}</b> · Base ${fmt(active.base)}</small></div><div class="stat apex-timer"><div class="muted small">TIME LEFT</div><div class="hero gold" id="countdown">${countdownLabel()}</div></div></div>${mine?`<div class="apex-bid-wallet"><b>${esc(mine.name)}</b> · ${fmt(mine.balance)} left · OS ${overseasCount(mine)}/${overseasLimit()}</div>${playerOrigin(active)==='OS'&&overseasCount(mine)>=overseasLimit()?'<p class="error small">Overseas player limit reached. You cannot bid.</p>':''}<div class="row apex-bid-buttons">${[0.25,0.5,1,2].map(step=>{const amount=room.high_bid===null?Number(active.base)+step-0.25:Number(room.high_bid)+step;const unavailable=room.auction_paused||room.auction_ended||room.high_team===mine.id||amount>Number(mine.balance)||(playerOrigin(active)==='OS'&&overseasCount(mine)>=overseasLimit())||playerOrigin(active)==='?'||ownedCount(mine)>=Number(room.squad_max||25)||new Date(room.bid_deadline).getTime()<=serverNow();return `<button class="bid-choice" data-bid-step="${step}" ${unavailable?'disabled':''}>${room.high_bid===null?`OPEN +₹${step.toFixed(2)}`:`+₹${step.toFixed(2)}`} · ${fmt(amount)}</button>`}).join('')}</div>`:''}</div></div>${mine?'':'<p class="apex-eligibility muted small">Only franchise managers can bid.</p>'}<div class="apex-live-stats">${auctionStats(active)}</div>`:`<p class="muted">Waiting for host to nominate the next player.</p>${room.last_result?`<div class="stat"><b>Last result: ${esc(room.last_result.outcome).toUpperCase()}</b><p>${esc(players.find(p=>p.id===room.last_result.player_id)?.name||'Player')} ${room.last_result.team?'→ '+esc(room.last_result.team)+' · '+fmt(room.last_result.amount):''}</p></div>`:''}`;
  const hadActive=!!$('panel').querySelector('.apex-player-head');
  const hostToolsOpen=active&&!hadActive?false:!active&&hadActive?room.nomination_mode!=='auto':($('apexHostTools')?.open??(!active&&room.nomination_mode!=='auto'));
  const openBidDropdowns=new Set([...$('panel').querySelectorAll('details.auction-bids[open][data-bid-key]')].map(el=>el.dataset.bidKey));
@@ -886,7 +886,7 @@ function updateAuctionAudio(){
   auctionCue(room.last_result.outcome);
  }
  if(room.phase!=='auction'||room.auction_paused||room.auction_ended||!snapshot.player)return;
- const remaining=Date.parse(snapshot.deadline)-Date.now()-clockSkew;
+ const remaining=Date.parse(snapshot.deadline)-serverNow();
  if(!(remaining>0))return;
  if(previous&&snapshot.player!==previous.player)auctionCue('nominated');
  else if(previous&&snapshot.bid!==previous.bid&&snapshot.bid!==null)auctionCue('bid');
@@ -902,18 +902,50 @@ function updateAuctionAudio(){
  }
 }
 
+function serverNow(frameTime=performance.now()){
+ return serverTimeOffset+frameTime;
+}
+
+let countdownDisplay=null;
+let countdownFrame=0;
+function countdownLabel(frameTime=performance.now()){
+ if(!room?.current_player||room.auction_paused||room.auction_ended||!room.bid_deadline){
+  countdownDisplay=null;
+  return room?.auction_paused?'PAUSED':'--';
+ }
+ const deadline=Date.parse(room.bid_deadline);
+ if(!Number.isFinite(deadline))return '--';
+ const remaining=Math.max(0,deadline-serverNow(frameTime));
+ const key=[room.id,room.current_player,room.bid_deadline].join('|');
+ let shown=remaining;
+ if(countdownDisplay?.key===key&&remaining>0&&countdownDisplay.remaining>0){
+  const elapsed=Math.max(0,frameTime-countdownDisplay.frameTime);
+  const predicted=countdownDisplay.remaining-elapsed;
+  const maxCorrection=elapsed*0.25;
+  // Absorb clock resync gradually while this server deadline stays the same.
+  shown=Math.max(1,predicted+Math.max(-maxCorrection,Math.min(maxCorrection,remaining-predicted)));
+ }
+ countdownDisplay={key,remaining:shown,frameTime};
+ return (Math.ceil(shown/100)/10).toFixed(1)+'s';
+}
+
+function paintCountdown(){
+ countdownFrame=0;
+ const el=$('countdown');
+ if(!el)return;
+ const label=countdownLabel();
+ if(el.textContent!==label)el.textContent=label;
+ if(countdownDisplay?.remaining>0)countdownFrame=requestAnimationFrame(paintCountdown);
+}
+
 async function tick() {
   updateAuctionAudio();
-  if (!room || !room.current_player || room.auction_paused || room.auction_ended || !room.bid_deadline) return;
-
-  const ms = Math.max(
-    0,
-    new Date(room.bid_deadline).getTime()
-      - Date.now() - clockSkew
-  );
-
-  const el = $('countdown');
-  if (el) el.textContent = (ms / 1000).toFixed(1) + 's';
+  if (!room || !room.current_player || room.auction_paused || room.auction_ended || !room.bid_deadline) {
+    countdownDisplay=null;
+    return;
+  }
+  const ms=Date.parse(room.bid_deadline)-serverNow();
+  if(!countdownFrame&&$('countdown'))paintCountdown();
 
   if(ms<=0)document.querySelectorAll('[data-bid-step]').forEach(btn=>btn.disabled=true);
 
@@ -942,7 +974,16 @@ setInterval(()=>{if(room&&!profileOpen)refreshReauction().catch(()=>{});},3000);
 setInterval(()=>{const p=reauctionPolls.find(x=>x.status==='open');if(p&&room&&!profileOpen)renderReauctionWidget();},1000);
 // Reconcile after missed realtime events or a device returning from sleep.
 setInterval(()=>{if(room&&tab!=='players')refresh().catch(e=>notice(e.message,true))},5000);
-async function syncClock(){if(!db)return;let a=Date.now();let {data,error}=await db.rpc('server_clock');let b=Date.now();if(!error&&data)clockSkew=new Date(data).getTime()-(a+b)/2;}
+async function syncClock(){
+ if(!db)return;
+ const start=performance.now();
+ const {data,error}=await db.rpc('server_clock');
+ const end=performance.now();
+ const serverTime=Date.parse(data);
+ if(!error&&Number.isFinite(serverTime)&&end-start<1500){
+  serverTimeOffset=serverTime-(start+end)/2;
+ }
+}
 setInterval(()=>syncClock().catch(()=>{}),30000);
 init().then(syncClock).catch(e=>notice(e.message,true));
 </script></body></html>
