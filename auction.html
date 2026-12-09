@@ -93,7 +93,7 @@
 .reauction-box{margin:12px 0;border:1px solid #74613b;border-radius:14px;padding:15px;background:#172b40}.reauction-box h3{margin:0 0 8px}.reauction-box .poll-meta{font-size:13px;color:#b8c9dd}.reauction-box .poll-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.reauction-box .poll-actions button{flex:1;min-width:110px}.reauction-box .poll-progress{height:9px;background:#31465d;border-radius:20px;overflow:hidden;margin:10px 0}.reauction-box .poll-progress>div{height:100%;background:#edbe62;transition:width .2s}
 
 .xi-order-list{display:grid;gap:7px;margin:14px 0}.xi-order-row{display:flex;align-items:center;gap:10px;padding:9px 11px;background:#213650;border:1px solid #405773;border-radius:9px}.xi-order-row .xi-position{color:#f4c568;font-weight:900;min-width:25px}.xi-order-row .xi-name{flex:1;min-width:0}.xi-order-row button{padding:6px 11px;min-width:40px}.xi-export-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
-</style><!-- CRICCHAOS V1 START --><link rel="stylesheet" href="cricchaos.css?v=2.0"><link rel="icon" href="cricchaos.svg" type="image/svg+xml"><!-- CRICCHAOS V1 END --><link rel="stylesheet" href="apex.css?v=2.0"><link rel="stylesheet" href="apex-auction-v21.css?v=2.3"></head><body data-cc-page="auction"><header><a class="brand" href="index.html">Cric<span>Chaos.</span></a><div class="row"><span class="tag" id="connection">CONNECTING</span><button class="alt hide" id="profileBtn" style="padding:7px 11px">My Profile</button><button class="alt hide" id="signOutBtn" style="padding:7px 11px">Sign out</button></div></header><div id="resultOverlay" class="result-overlay hide" aria-live="polite"><div id="resultContent" class="result-card"></div></div><main class="wrap"><div id="notice" role="status"></div><section id="authGate" class="card hide"><h2>Sign in to CricChaos</h2><p>Use the same Google account on every device to recover your franchise and Host Controls.</p><button id="googleBtn">Continue with Google</button><p class="muted small">Existing anonymous rooms are not automatically transferred to Google accounts. Finish or back up old auctions before switching identities.</p></section><section id="welcome" class="hide"><h1>Auction Arena</h1><p class="apex-kicker">BUILD YOUR DREAM FRANCHISE</p><p>Private multiplayer auctions. Sign in with Google to keep your franchise and Host Controls across devices.</p><div class="grid"><div class="card"><h2>Create a room</h2><label>Your display name (shown on this device)</label><input id="hostName" value="Host"><label>Room title</label><input id="title" value="Friends IPL Auction"><label>Auction player pool</label><select id="roomFormat"><option value="ipl_classic_325">IPL Classic — 325 predefined players</option><option value="test_auction_135">Test Auction 135 Players — no overseas limit</option><option value="custom">Custom — add or import players yourself</option><option value="mini_100" disabled>IPL Mini — 100 players (coming later)</option></select><p class="muted small">The Classic format loads all nine Excel lots and their statistics automatically. Custom rooms start empty.</p><label>Maximum franchises (2–10)</label><input id="slots" type="number" min="2" max="10" value="4"><p class="muted small">Participants name their own franchises when joining.</p><label>Purse (₹ Cr)</label><input id="purse" type="number" value="120" min="1" step=".01"><label>Bid increment (₹ Cr)</label><input id="increment" type="number" value=".25" min=".25" max=".25" step=".25" readonly><p><button id="createBtn">Create room</button></p></div><div class="card"><h2>Join a room</h2><label>Your name</label><input id="guestName" placeholder="Your name"><label>Room code</label><input id="code" placeholder="ABC123" maxlength="6" style="text-transform:uppercase"><p><button id="previewBtn">Find room</button></p><div id="preview"></div></div></div></section><section id="profileView" class="hide"><div class="row between"><h1>My Profile</h1><button class="alt" id="profileBackBtn">Back to auction</button></div><div id="profileContent" class="card"><p>Loading profile…</p></div></section><section id="live" class="hide"><div class="row between"><div><h1 id="roomTitle"></h1><p id="roomMeta"></p></div><button class="alt" id="replaceTeamBtn">Change franchise</button><button class="alt" id="leaveBtn">Leave this device</button></div><div class="apex-room-navigation"><nav aria-label="Auction room sections"><button class="active" data-tab="auction">Auction</button><button data-tab="squads">Squads</button><button data-tab="players">Player Pool</button><button data-tab="history">Auction History</button><button data-tab="tournament">Tournament</button><button data-tab="host" id="hostTab" class="hide">Host Controls</button></nav><div id="apexPoolMount"></div><label for="auctionAudioMode" style="display:flex;align-items:center;gap:6px;margin:0"><span>Audio</span><select id="auctionAudioMode" style="width:auto"><option value="off">Off</option><option value="effects">Effects only</option><option value="music">Music + effects</option></select></label></div><div id="reauctionWidget" class="hide"></div><div id="panel"></div><aside id="apexPoolDrawer" hidden aria-label="Remaining pool players"><div class="apex-drawer-head"><div><div class="apex-kicker" id="apexPoolLabel">CURRENT POOL</div><h2 id="apexPoolTitle">Remaining players</h2></div><button type="button" id="apexPoolClose" class="alt" aria-label="Close remaining players">✕</button></div><label for="apexPoolSearch">Search remaining players</label><input id="apexPoolSearch" placeholder="Name, country or role" autocomplete="off"><p id="apexPoolCount" class="small muted"></p><div id="apexPoolRows" class="apex-drawer-rows"></div></aside></section><footer class="muted small">Unofficial fan project. The multiplayer timed auction is implemented here; Playing XI selection is available after the auction ends. Match simulation is coming later.</footer></main><script src="auction-player-countries.js"></script><script type="module">
+</style><!-- CRICCHAOS V1 START --><link rel="stylesheet" href="cricchaos.css?v=2.0"><link rel="icon" href="cricchaos.svg" type="image/svg+xml"><!-- CRICCHAOS V1 END --><link rel="stylesheet" href="apex.css?v=2.0"><link rel="stylesheet" href="apex-auction-v21.css?v=2.3"></head><body data-cc-page="auction"><header><a class="brand" href="index.html">Cric<span>Chaos.</span></a><div class="row"><span class="tag" id="connection">CONNECTING</span><button class="alt hide" id="profileBtn" style="padding:7px 11px">My Profile</button><button class="alt hide" id="signOutBtn" style="padding:7px 11px">Sign out</button></div></header><div id="resultOverlay" class="result-overlay hide" aria-live="polite"><div id="resultContent" class="result-card"></div></div><main class="wrap"><div id="notice" role="status"></div><section id="authGate" class="card hide"><h2>Sign in to CricChaos</h2><p>Use the same Google account on every device to recover your franchise and Host Controls.</p><button id="googleBtn">Continue with Google</button><p class="muted small">Existing anonymous rooms are not automatically transferred to Google accounts. Finish or back up old auctions before switching identities.</p></section><section id="welcome" class="hide"><h1>Auction Arena</h1><p class="apex-kicker">BUILD YOUR DREAM FRANCHISE</p><p>Private multiplayer auctions. Sign in with Google to keep your franchise and Host Controls across devices.</p><div class="grid"><div class="card"><h2>Create a room</h2><label>Your display name (shown on this device)</label><input id="hostName" value="Host"><label>Room title</label><input id="title" value="Friends IPL Auction"><label>Auction player pool</label><select id="roomFormat"><option value="ipl_classic_325">IPL Classic — 325 predefined players</option><option value="test_auction_135">Test Auction 135 Players — no overseas limit</option><option value="custom">Custom — add or import players yourself</option><option value="mini_100" disabled>IPL Mini — 100 players (coming later)</option></select><p class="muted small">The Classic format loads all nine Excel lots and their statistics automatically. Custom rooms start empty.</p><label>Maximum franchises (2–10)</label><input id="slots" type="number" min="2" max="10" value="4"><p class="muted small">Participants name their own franchises when joining.</p><label>Purse (₹ Cr)</label><input id="purse" type="number" value="120" min="1" step=".01"><label>Bid increment (₹ Cr)</label><input id="increment" type="number" value=".25" min=".25" max=".25" step=".25" readonly><p><button id="createBtn">Create room</button></p></div><div class="card"><h2>Join a room</h2><label>Your name</label><input id="guestName" placeholder="Your name"><label>Room code</label><input id="code" placeholder="ABC123" maxlength="6" style="text-transform:uppercase"><p><button id="previewBtn">Find room</button></p><div id="preview"></div></div></div></section><section id="profileView" class="hide"><div class="row between"><h1>My Profile</h1><button class="alt" id="profileBackBtn">Back to auction</button></div><div id="profileContent" class="card"><p>Loading profile…</p></div></section><section id="live" class="hide"><div class="row between"><div><h1 id="roomTitle"></h1><p id="roomMeta"></p></div><button class="alt" id="replaceTeamBtn">Change franchise</button><button class="alt" id="leaveBtn">Leave this device</button></div><div class="apex-room-navigation"><nav aria-label="Auction room sections"><button class="active" data-tab="auction">Auction</button><button data-tab="squads">Squads</button><button data-tab="players">Player Pool</button><button data-tab="history">Auction History</button><button data-tab="tournament">Tournament</button><button data-tab="host" id="hostTab" class="hide">Host Controls</button></nav><div id="apexPoolMount"></div></div><div id="reauctionWidget" class="hide"></div><div id="panel"></div><aside id="apexPoolDrawer" hidden aria-label="Remaining pool players"><div class="apex-drawer-head"><div><div class="apex-kicker" id="apexPoolLabel">CURRENT POOL</div><h2 id="apexPoolTitle">Remaining players</h2></div><button type="button" id="apexPoolClose" class="alt" aria-label="Close remaining players">✕</button></div><label for="apexPoolSearch">Search remaining players</label><input id="apexPoolSearch" placeholder="Name, country or role" autocomplete="off"><p id="apexPoolCount" class="small muted"></p><div id="apexPoolRows" class="apex-drawer-rows"></div></aside></section><footer class="muted small">Unofficial fan project. The multiplayer timed auction is implemented here; Playing XI selection is available after the auction ends. Match simulation is coming later.</footer></main><script src="auction-player-countries.js"></script><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 // Paste ONLY your public Project URL and publishable/anon key. NEVER a service_role/secret key.
 const SUPABASE_URL='https://lxcqwkuffbnhcjnxxsqv.supabase.co';
@@ -825,7 +825,6 @@ $('leaveBtn').onclick=async()=>{closePoolDrawer();if(room)sessionStorage.setItem
 let settlementBusy = false;
 let lastSettlementAttempt = 0;
 
-const audioMode=$('auctionAudioMode');
 let audioContext, audioGain, audioSnapshot, nextMusicNote=0, musicStep=0;
 const musicNotes=[110,165,220,165,130.81,196,261.63,196];
 const auctionCues={
@@ -833,28 +832,28 @@ const auctionCues={
  sold:[392,523.25,659.25,783.99], unsold:[261.63,196]
 };
 
-audioMode.addEventListener('change',async()=>{
- if(audioMode.value==='off'){
-  if(audioGain)audioGain.gain.value=0;
-  return;
- }
+async function unlockAuctionAudio(event){
+ if(!event.isTrusted||!room||!me||profileOpen||tab!=='auction'||audioContext?.state==='running')return;
  try{
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine)return;
   if(!audioContext){
-   audioContext=new AudioContext();
+   audioContext=new AudioEngine();
    audioGain=audioContext.createGain();
+   audioGain.gain.value=0.65;
    audioGain.connect(audioContext.destination);
   }
   await audioContext.resume();
-  audioGain.gain.value=audioMode.value==='off'?0:0.65;
   nextMusicNote=0;
  }catch{
-  audioMode.value='off';
-  notice('Auction audio is unavailable on this device.',true);
+  // A later user gesture can retry audio without interrupting the auction.
  }
-});
+}
+document.addEventListener('click',unlockAuctionAudio,true);
+document.addEventListener('keydown',unlockAuctionAudio,true);
 
 function auctionTone(frequency,start,duration,volume){
- if(audioContext?.state!=='running'||audioMode.value==='off')return;
+ if(audioContext?.state!=='running')return;
  const oscillator=audioContext.createOscillator(), envelope=audioContext.createGain();
  oscillator.type='sine';
  oscillator.frequency.value=frequency;
@@ -869,7 +868,7 @@ function auctionTone(frequency,start,duration,volume){
 }
 
 function auctionCue(name){
- if(audioContext?.state!=='running'||audioMode.value==='off')return;
+ if(audioContext?.state!=='running')return;
  auctionCues[name].forEach((note,index)=>auctionTone(note,audioContext.currentTime+index*0.105,0.17,0.12));
 }
 
@@ -896,7 +895,7 @@ function updateAuctionAudio(){
   snapshot.warning=true;
   if(previous)auctionCue('warning');
  }
- if(audioMode.value==='music'&&audioContext?.state==='running'&&audioContext.currentTime>=nextMusicNote){
+ if(audioContext?.state==='running'&&audioContext.currentTime>=nextMusicNote){
   const now=audioContext.currentTime;
   auctionTone(musicNotes[musicStep++%musicNotes.length],now,0.25,0.04);
   nextMusicNote=now+0.34;
