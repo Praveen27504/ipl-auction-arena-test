@@ -26,11 +26,47 @@ body[data-cc-page=auction]>header{padding:9px clamp(10px,2vw,28px);min-height:48
 #panel .apex-live-heading h2{margin:0;font-size:16px}
 #panel .apex-pool-button{display:inline-flex;align-items:center;gap:7px;justify-content:center;padding:7px 9px;font-size:12px;min-height:34px;border:1px solid #7460ac;color:#e0d3ff;background:#302545;border-radius:9px}
 .apex-pool-button strong{background:#9e80f0;color:#100d1e;border-radius:6px;padding:3px 7px;min-width:25px;text-align:center;font-variant-numeric:tabular-nums}
-#panel .apex-player-head{display:flex;flex-direction:row;align-items:center;gap:10px;margin:5px 0 9px}
-.apex-player-head img{width:58px;height:68px;object-fit:cover;border-radius:10px;border:1px solid #434c61;flex:none}
+#panel .apex-player-head {
+ display:flex;
+ align-items:center;
+ gap:clamp(12px,2vw,24px);
+ margin:5px 0 10px;
+ padding:10px;
+ border:1px solid #574574;
+ border-radius:14px;
+ background:linear-gradient(110deg,#33254e,#1c2337 68%);
+}
+.apex-player-portrait {
+ position:relative;
+ flex:0 0 clamp(94px,10vw,156px);
+ aspect-ratio:1 / 1;
+ overflow:hidden;
+ border:1px solid #8c73b8;
+ border-radius:10px;
+ background:#201b34;
+}
+.apex-player-initials {
+ display:grid;
+ place-items:center;
+ height:100%;
+ color:#dacaff;
+ font-size:clamp(24px,4vw,50px);
+ font-weight:850;
+}
+#panel .apex-player-portrait img {
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ border:0;
+ border-radius:0;
+ object-fit:cover;
+ object-position:center 35%;
+}
+#panel .apex-player-portrait img[hidden]{display:none}
 #panel .apex-player-info{min-width:0;flex:1;width:auto}
-#panel .apex-player-info .apex-kicker{font-size:10px;letter-spacing:.065em}
-#panel .apex-player-info .apex-player-name{font-size:clamp(20px,2vw,28px);line-height:1.13;overflow-wrap:anywhere;margin:5px 0 6px}
+#panel .apex-player-info .apex-kicker{font-size:11px;letter-spacing:.065em}
+#panel .apex-player-info .apex-player-name{font-size:clamp(21px,2.3vw,36px);line-height:1.08;overflow-wrap:anywhere;margin:6px 0 9px}
 .apex-origin{display:inline-flex;gap:5px;align-items:center;padding:3px 7px;font-size:11px;line-height:1.3;background:#272d40;border:1px solid #454d63;vertical-align:middle;color:#e2e6f0;border-radius:7px}
 .apex-origin-code{font-size:10px;font-weight:850;color:#d0bcff;white-space:nowrap}
 .apex-bid-dock{padding:9px;background:#0c1320;border:1px solid #394359;border-radius:12px;display:grid;gap:7px;min-width:0}
