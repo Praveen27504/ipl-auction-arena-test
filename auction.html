@@ -1748,7 +1748,21 @@ async function applySession(session){
   }
 }
 function rememberRoom(r){try{const key='ipl-recent-rooms-'+me;const old=JSON.parse(localStorage.getItem(key)||'[]');localStorage.setItem(key,JSON.stringify([{id:r.id,code:r.code,title:r.title,auction_ended:!!r.auction_ended},...old.filter(x=>x.id!==r.id)].slice(0,30)));}catch(e){}}
-function rememberedRooms(){try{return JSON.parse(localStorage.getItem('ipl-recent-rooms-'+me)||'[]')}catch(e){return []}}
+function rememberedRooms(accountId=me){try{const rows=JSON.parse(localStorage.getItem('ipl-recent-rooms-'+accountId)||'[]');return Array.isArray(rows)?rows:[];}catch(e){return [];}}
+async function verifyRememberedProfileRooms(db,accountId,knownRooms){
+ const knownIds=new Set(knownRooms.map(r=>r.id));
+ const cachedIds=[...new Set(rememberedRooms(accountId).map(r=>r?.id)
+   .filter(id=>typeof id==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)&&!knownIds.has(id)))].slice(0,30);
+ if(!cachedIds.length)return {rows:[]};
+ const {data,error}=await db.from('rooms').select('id,code,title,auction_ended').in('id',cachedIds);
+ if(error)return {rows:[],error};
+ const rows=data||[],found=new Set(rows.map(r=>r.id)),missing=new Set(cachedIds.filter(id=>!found.has(id)));
+ // Only discard checked records; preserve rooms remembered while the request was in flight.
+ if(missing.size&&accountId===me)try{
+   localStorage.setItem('ipl-recent-rooms-'+accountId,JSON.stringify(rememberedRooms(accountId).filter(r=>!missing.has(r?.id))));
+ }catch(e){}
+ return {rows};
+}
 async function loadBannedUsers(){if(!room||room.host_id!==me){bannedUsers=[];return;}try{bannedUsers=await rpc('auction_list_bans',{p_room:room.id})||[]}catch(e){bannedUsers=[];}}
 async function loadRoom(code,{preservePrevious=false}={}){
   // Serialize channel removal/creation even if login and a manual click overlap.
@@ -2352,6 +2366,7 @@ async function openProfile(){
 }
 async function loadProfile(){
  if(profileLoading)return;profileLoading=true;
+ const profileAccount=me;
  try{
   const {data:{user},error:userError}=await db.auth.getUser();if(userError)throw userError;
   const [hosted,managed,members]=await Promise.all([
@@ -2370,15 +2385,19 @@ async function loadProfile(){
   if(archiveIds.length){const result=await db.from('auction_archives').select('id,room_title,room_code,completed_at,results').in('id',archiveIds).order('completed_at',{ascending:false}).limit(100);if(result.error)warnings.push('Archive details: '+result.error.message);else archives=result.data||[];}
   const name=user?.user_metadata?.full_name||user?.user_metadata?.name||displayName||'Google user';
   const email=user?.email||'Email unavailable';
-  const roomsById=new Map([...hostRooms,...managedRooms].map(r=>[r.id,r]));
-  const hiddenResult=await db.from('auction_profile_hidden').select('room_id').eq('user_id',me);
+  const [remembered,hiddenResult]=await Promise.all([
+   verifyRememberedProfileRooms(db,profileAccount,[...hostRooms,...managedRooms]),
+   db.from('auction_profile_hidden').select('room_id').eq('user_id',profileAccount)
+  ]);
+  if(me!==profileAccount)return;
+  if(remembered.error)warnings.push('Recently joined rooms could not be verified. Try reopening My Profile.');
   const hidden=new Set((hiddenResult.data||[]).map(x=>x.room_id));
-  const allRooms=[...new Map([...rememberedRooms(),...hostRooms,...managedRooms].map(r=>[r.id,r])).values()].filter(r=>!hidden.has(r.id));
+  const allRooms=[...new Map([...remembered.rows,...hostRooms,...managedRooms].map(r=>[r.id,r])).values()].filter(r=>!hidden.has(r.id));
   const archiveByCode=new Map(archives.map(a=>[a.room_code,a]));
   const options=allRooms.map(r=>({id:r.id,code:r.code,title:r.title,ended:r.auction_ended,archive:archiveByCode.get(r.code)}));
   for(const a of archives)if(!options.some(r=>r.code===a.room_code))options.push({id:'archive-'+a.id,code:a.room_code,title:a.room_title,ended:true,archive:a});
   profileData={options,hostRooms,teamRows};
-  const profileHtml=`<h2>${esc(name)}</h2><p>${esc(email)}</p><h3>My auction rooms</h3><p class="muted small">Select an auction to return to its room, even after everyone has left the page. Rooms you joined on this browser are also remembered here.</p><label>Choose an auction</label><select id="profileAuctionSelect"><option value="">Select an auction</option>${options.map((r,i)=>`<option value="${i}">${esc(r.title)} · ${esc(r.code)} · ${r.ended?'Completed':'Ongoing'}</option>`).join('')}</select><div id="profileAuctionDetails" style="margin-top:16px"><p class="muted">Select an auction to see every franchise and its purchased players.</p></div>${warnings.length?`<p class="warn">${esc(warnings.join(' | '))}</p>`:''}<p class="muted small">Removing an auction from your profile hides it only for you. It does not erase shared auction history.</p>`;
+  const profileHtml=`<h2>${esc(name)}</h2><p>${esc(email)}</p><h3>My auction rooms</h3><p class="muted small">Select an auction to return to its room, even after everyone has left the page. Rooms you joined on this browser appear here if they’re still available.</p><label>Choose an auction</label><select id="profileAuctionSelect"><option value="">Select an auction</option>${options.map((r,i)=>`<option value="${i}">${esc(r.title)} · ${esc(r.code)} · ${r.ended?'Completed':'Ongoing'}</option>`).join('')}</select><div id="profileAuctionDetails" style="margin-top:16px"><p class="muted">Select an auction to see every franchise and its purchased players.</p></div>${warnings.length?`<p class="warn">${esc(warnings.join(' | '))}</p>`:''}<p class="muted small">Removing an auction from your profile hides it only for you. It does not erase shared auction history.</p>`;
   if(profileOpen)$('profileContent').innerHTML=profileHtml;
  }catch(e){if(profileOpen)$('profileContent').innerHTML=`<p class="error">${esc(e.message)}</p><button id="retryProfileBtn">Retry</button>`;}finally{profileLoading=false;}
 }
