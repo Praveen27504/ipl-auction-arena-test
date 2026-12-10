@@ -47,15 +47,17 @@ export function gainedAuctionReactions(before,after){
 export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
  if(!toggle||!panel||!shell)throw Error('Chat controls not found');
  panel.innerHTML=`<div class="cc-chat-head"><div><h2>Auction Chat</h2><span class="cc-chat-status" data-cc-chat-connection></span></div><button type="button" class="alt" data-cc-chat-close aria-label="Close auction chat">×</button></div>
- <div class="cc-chat-columns">
-  <section class="cc-chat-column" aria-labelledby="ccAuctionMessagesTitle">
-   <h3 id="ccAuctionMessagesTitle">Messages</h3>
+ <div class="cc-chat-tabs" role="tablist" aria-label="Auction Chat sections">
+  <button id="ccAuctionMessagesTab" type="button" role="tab" aria-controls="ccAuctionMessagesPane" aria-selected="true" data-cc-chat-tab="messages">Messages</button>
+  <button id="ccAuctionPurchasesTab" type="button" role="tab" aria-controls="ccAuctionPurchasesPane" aria-selected="false" tabindex="-1" data-cc-chat-tab="purchases">Purchase Reactions</button>
+ </div>
+ <div class="cc-chat-panes">
+  <section id="ccAuctionMessagesPane" class="cc-chat-column" role="tabpanel" aria-labelledby="ccAuctionMessagesTab" data-cc-chat-pane="messages">
    <ol class="cc-chat-feed" role="log" aria-live="polite" aria-relevant="additions" aria-label="Auction messages" data-cc-chat-feed></ol>
    <form class="cc-chat-form" data-cc-chat-form><label class="cc-chat-sr" for="ccAuctionChatInput">Message your auction room</label><input id="ccAuctionChatInput" name="message" type="text" maxlength="300" placeholder="Message your auction room…" autocomplete="off"><button type="submit">Send</button></form>
    <p class="cc-chat-readonly" data-cc-chat-readonly hidden>Chat is read-only after the auction.</p>
   </section>
-  <section class="cc-chat-column" aria-labelledby="ccAuctionPurchasesTitle">
-   <h3 id="ccAuctionPurchasesTitle">Purchase Reactions</h3>
+  <section id="ccAuctionPurchasesPane" class="cc-chat-column" role="tabpanel" aria-labelledby="ccAuctionPurchasesTab" data-cc-chat-pane="purchases" hidden>
    <ol class="cc-chat-feed cc-chat-purchase-feed" aria-label="Recent purchases" data-cc-chat-sales></ol>
   </section>
  </div>
@@ -63,7 +65,54 @@ export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
  const feed=panel.querySelector('[data-cc-chat-feed]'),purchases=panel.querySelector('[data-cc-chat-sales]'),form=panel.querySelector('[data-cc-chat-form]'),input=form.querySelector('input'),
    submit=form.querySelector('button'),error=panel.querySelector('[data-cc-chat-error]'),readOnly=panel.querySelector('[data-cc-chat-readonly]'),
    connection=panel.querySelector('[data-cc-chat-connection]'),close=panel.querySelector('[data-cc-chat-close]');
- const doc=panel.ownerDocument,pops=doc.createElement('div');
+ const doc=panel.ownerDocument,win=doc.defaultView,pops=doc.createElement('div'),dock=doc.createElement('div');
+ dock.className='cc-auction-chat-dock';dock.hidden=true;
+ doc.body.append(dock);dock.append(panel,toggle);
+ toggle.innerHTML='<span aria-hidden="true">💬</span><span>Auction Chat</span><span class="cc-chat-chevron" aria-hidden="true">▴</span>';
+ const tabs=Array.from(panel.querySelectorAll('[data-cc-chat-tab]'));
+ const panes=Array.from(panel.querySelectorAll('[data-cc-chat-pane]'));
+ let tab='messages',frame=0,bidDock=null;
+ const watchBid=typeof win.ResizeObserver==='function'?new win.ResizeObserver(queueDockPosition):null;
+ function measureDock(){
+   frame=0;
+   if(!watching())return;
+   const candidate=shell.querySelector('.apex-bid-dock.apex-dock-live');
+   if(candidate!==bidDock){
+     watchBid?.disconnect();bidDock=candidate;
+     if(bidDock)watchBid?.observe(bidDock);
+   }
+   const viewportHeight=doc.documentElement.clientHeight||win.innerHeight;
+   const rect=bidDock?.getBoundingClientRect();
+   const bottom=rect?.height&&win.getComputedStyle(bidDock).position==='fixed'
+      ? Math.max(0,Math.ceil(viewportHeight-rect.top)+8):0;
+   const value=bottom+'px';
+   if(dock.style.getPropertyValue('--cc-chat-bid-offset')!==value)dock.style.setProperty('--cc-chat-bid-offset',value);
+ }
+ function queueDockPosition(){
+   if(frame||!watching())return;
+   frame=win.requestAnimationFrame(measureDock);
+ }
+ function chooseTab(next,focus=false){
+   if(!tabs.some(btn=>btn.dataset.ccChatTab===next))return;
+   tab=next;
+   for(const btn of tabs){
+     const selected=btn.dataset.ccChatTab===tab;
+     btn.setAttribute('aria-selected',String(selected));btn.tabIndex=selected?0:-1;
+     if(selected&&focus)btn.focus({preventScroll:true});
+   }
+   for(const pane of panes)pane.hidden=pane.dataset.ccChatPane!==tab;
+   if(tab==='messages')feed.scrollTop=feed.scrollHeight;
+ }
+ tabs.forEach((btn,i)=>{
+   btn.addEventListener('click',()=>chooseTab(btn.dataset.ccChatTab));
+   btn.addEventListener('keydown',e=>{
+     const index=e.key==='Home'?0:e.key==='End'?tabs.length-1:
+       e.key==='ArrowLeft'?(i+tabs.length-1)%tabs.length:e.key==='ArrowRight'?(i+1)%tabs.length:-1;
+     if(index<0)return;
+     e.preventDefault();chooseTab(tabs[index].dataset.ccChatTab,true);
+   });
+ });
+ win.addEventListener('resize',queueDockPosition,{passive:true});
  pops.className='cc-chat-popdock';pops.setAttribute('aria-hidden','true');doc.body.append(pops);
  const popTimers=new Map();
  let state={key:'',roomId:null,enabled:false,canSend:false,saleKey:''},open=false,channel=null,poll=null,delay=null,subscription='',
@@ -75,10 +124,9 @@ export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
  function notice(text=''){error.textContent=text;error.hidden=!text;}
  function updateSend(){submit.disabled=sending||!state.canSend||!input.value.trim();}
  function updateView(){
-   toggle.hidden=!state.enabled;
+   dock.hidden=!watching();toggle.hidden=!watching();
    toggle.setAttribute('aria-expanded',String(showing()));
-   toggle.textContent=showing()?'Close chat':'💬 Auction Chat';
-   panel.hidden=!showing();shell.classList.toggle('cc-auction-chat-open',showing());
+   panel.hidden=!showing();
    form.hidden=!state.canSend;readOnly.hidden=state.canSend;updateSend();
    connection.textContent=subscription==='SUBSCRIBED'?'Live':'Updating';
  }
@@ -174,9 +222,10 @@ export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
    open=next;
    if(showing()){atFirstLoad=true;notice('');schedule();}
    updateView();
-   if(showing()){draw();feed.scrollTop=feed.scrollHeight;}
+   if(showing()){draw();queueDockPosition();chooseTab(tab,true);}
  }
  toggle.addEventListener('click',()=>{if(state.enabled)changeOpen(!open);});
+ panel.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();changeOpen(false);toggle.focus({preventScroll:true});}});
  close.addEventListener('click',()=>{changeOpen(false);toggle.focus({preventScroll:true});});
  input.addEventListener('input',updateSend);
  form.addEventListener('submit',async ev=>{
@@ -218,10 +267,16 @@ export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
    if(changed||visibilityChanged){
      generation++;stop();inflight=null;refreshPending=false;sending=false;reacting.clear();clearPops();
      sales=[];saleBaseline=false;saleWrite++;lastSalesHtml='';purchases.textContent='';
-     if(changed){open=false;messages=[];lastHtml='';atFirstLoad=true;feed.textContent='';input.value='';notice('');}
+     if(changed){open=false;messages=[];lastHtml='';atFirstLoad=true;feed.textContent='';input.value='';notice('');chooseTab('messages');}
    }
    state={key,roomId:next.roomId||null,enabled:!!next.enabled,canSend:!!next.canSend,saleKey:String(next.saleKey??'')};
-   if(!watching())stop();else if(changed||visibilityChanged)start();else if(saleChanged)schedule();
+   if(!watching()){
+     stop();watchBid?.disconnect();bidDock=null;
+     if(frame)win.cancelAnimationFrame(frame);frame=0;
+   }else{
+     queueDockPosition();
+     if(changed||visibilityChanged)start();else if(saleChanged)schedule();
+   }
    if(changed||visibilityChanged||sendChanged)updateView();
  }
  doc.addEventListener('visibilitychange',()=>{if(doc.hidden)clearPops();else{saleBaseline=false;schedule();}});
