@@ -11,9 +11,10 @@ const arr=x=>Array.isArray(x)?x:[];
 const keyOf=x=>String(x.event_id??'');
 let serial=0;
 
-export function auctionChatFeed(messages,sales) {
+export function auctionChatFeed(messages,sales,{newestFirst=false,empty='No messages or sales yet.'}={}) {
  const feed=[...arr(messages).map(x=>({...x,kind:'text'})),...arr(sales).map(x=>({...x,kind:'sale'}))]
    .sort((a,b)=>(Date.parse(a.created_at)||0)-(Date.parse(b.created_at)||0)||(a.kind===b.kind?0:a.kind==='sale'?-1:1)).slice(-85);
+ if(newestFirst)feed.reverse();
  return feed.length?feed.map(x=>{
    const time=when(x.created_at);
    if(x.kind==='text')return `<li class="cc-chat-line${x.mine?' cc-chat-mine':''}"><div class="cc-chat-meta"><b>${esc(x.display_name||'Franchise')}${x.mine?' <small>(you)</small>':''}</b><time>${esc(time)}</time></div><p>${esc(x.message)}</p></li>`;
@@ -22,22 +23,55 @@ export function auctionChatFeed(messages,sales) {
      return `<button type="button" class="cc-sale-reaction" data-sale="${esc(keyOf(x))}" data-reaction="${r.id}" title="${esc(r.label)}" aria-label="${esc(r.label)}${count?`, ${count} reaction${count===1?'':'s'}`:''}" aria-pressed="${mine}"${x.can_react&&keyOf(x)?'':' disabled'}><span aria-hidden="true">${r.icon}</span>${count?` <span aria-hidden="true">${count}</span>`:''}</button>`;
    }).join('');
    return `<li class="cc-chat-sale"><div class="cc-chat-meta"><b>SOLD</b><time>${esc(time)}</time></div><p><strong>${esc(x.team_name||'Franchise')}</strong> bought <strong>${esc(x.player_name||'Player')}</strong> for <strong>${esc(price(x.price))}</strong>.</p><div class="cc-sale-reactions" aria-label="Reactions to this sale">${chips}</div></li>`;
- }).join(''):'<li class="cc-chat-empty">No messages or sales yet.</li>';
+ }).join(''):'<li class="cc-chat-empty">'+esc(empty)+'</li>';
+}
+
+// Count other franchises separately so a confirmed local tap and its sync cannot both pop.
+const saleCounts=(sale,id)=>Math.max(0,(Number(sale?.reactions?.[id])||0)-(sale?.own_reaction===id?1:0));
+export function gainedAuctionReactions(before,after){
+ const old=new Map(arr(before).map(x=>[keyOf(x),x]));
+ const ids=arr(before).map(keyOf).filter(x=>/^\d+$/.test(x)).map(BigInt);
+ const newest=ids.reduce((max,id)=>id>max?id:max,0n);
+ const gained=[];
+ for(const sale of arr(after)){
+   const key=keyOf(sale),prev=old.get(key);
+   if(!/^\d+$/.test(key)||(!prev&&BigInt(key)<=newest))continue;
+   for(const r of REACTIONS){
+     if(saleCounts(sale,r.id)>saleCounts(prev,r.id))gained.push({reaction:r.id,player:sale.player_name});
+     if(gained.length>=3)return gained;
+   }
+ }
+ return gained;
 }
 
 export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
  if(!toggle||!panel||!shell)throw Error('Chat controls not found');
  panel.innerHTML=`<div class="cc-chat-head"><div><h2>Auction Chat</h2><span class="cc-chat-status" data-cc-chat-connection></span></div><button type="button" class="alt" data-cc-chat-close aria-label="Close auction chat">×</button></div>
- <ol class="cc-chat-feed" role="log" aria-live="polite" aria-relevant="additions" aria-label="Auction messages and purchases" data-cc-chat-feed></ol>
- <form class="cc-chat-form" data-cc-chat-form><label class="cc-chat-sr" for="ccAuctionChatInput">Message your auction room</label><input id="ccAuctionChatInput" name="message" type="text" maxlength="300" placeholder="Message your auction room…" autocomplete="off"><button type="submit">Send</button></form>
- <p class="cc-chat-readonly" data-cc-chat-readonly hidden>Chat is read-only after the auction.</p><p class="cc-chat-error" role="status" data-cc-chat-error hidden></p>`;
- const feed=panel.querySelector('[data-cc-chat-feed]'),form=panel.querySelector('[data-cc-chat-form]'),input=form.querySelector('input'),
+ <div class="cc-chat-columns">
+  <section class="cc-chat-column" aria-labelledby="ccAuctionMessagesTitle">
+   <h3 id="ccAuctionMessagesTitle">Messages</h3>
+   <ol class="cc-chat-feed" role="log" aria-live="polite" aria-relevant="additions" aria-label="Auction messages" data-cc-chat-feed></ol>
+   <form class="cc-chat-form" data-cc-chat-form><label class="cc-chat-sr" for="ccAuctionChatInput">Message your auction room</label><input id="ccAuctionChatInput" name="message" type="text" maxlength="300" placeholder="Message your auction room…" autocomplete="off"><button type="submit">Send</button></form>
+   <p class="cc-chat-readonly" data-cc-chat-readonly hidden>Chat is read-only after the auction.</p>
+  </section>
+  <section class="cc-chat-column" aria-labelledby="ccAuctionPurchasesTitle">
+   <h3 id="ccAuctionPurchasesTitle">Purchase Reactions</h3>
+   <ol class="cc-chat-feed cc-chat-purchase-feed" aria-label="Recent purchases" data-cc-chat-sales></ol>
+  </section>
+ </div>
+ <p class="cc-chat-error" role="status" data-cc-chat-error hidden></p>`;
+ const feed=panel.querySelector('[data-cc-chat-feed]'),purchases=panel.querySelector('[data-cc-chat-sales]'),form=panel.querySelector('[data-cc-chat-form]'),input=form.querySelector('input'),
    submit=form.querySelector('button'),error=panel.querySelector('[data-cc-chat-error]'),readOnly=panel.querySelector('[data-cc-chat-readonly]'),
    connection=panel.querySelector('[data-cc-chat-connection]'),close=panel.querySelector('[data-cc-chat-close]');
+ const doc=panel.ownerDocument,pops=doc.createElement('div');
+ pops.className='cc-chat-popdock';pops.setAttribute('aria-hidden','true');doc.body.append(pops);
+ const popTimers=new Map();
  let state={key:'',roomId:null,enabled:false,canSend:false,saleKey:''},open=false,channel=null,poll=null,delay=null,subscription='',
-     generation=0,inflight=null,refreshPending=false,sending=false,messages=[],sales=[],lastHtml='',atFirstLoad=true;
+     generation=0,inflight=null,refreshPending=false,sending=false,messages=[],sales=[],lastHtml='',lastSalesHtml='',atFirstLoad=true,
+     saleBaseline=false,saleWrite=0;
  const reacting=new Set();
- const showing=()=>state.enabled&&open&&!!state.roomId;
+ const watching=()=>state.enabled&&!!state.roomId;
+ const showing=()=>watching()&&open;
  function notice(text=''){error.textContent=text;error.hidden=!text;}
  function updateSend(){submit.disabled=sending||!state.canSend||!input.value.trim();}
  function updateView(){
@@ -48,38 +82,73 @@ export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
    form.hidden=!state.canSend;readOnly.hidden=state.canSend;updateSend();
    connection.textContent=subscription==='SUBSCRIBED'?'Live':'Updating';
  }
+ function discardPop(node){
+   clearTimeout(popTimers.get(node));popTimers.delete(node);node.remove();
+ }
+ function clearPops(){for(const node of popTimers.keys())discardPop(node);}
+ function popup(reaction,player){
+   const r=REACTIONS.find(x=>x.id===reaction);
+   if(!r||!watching()||doc.hidden)return;
+   if(popTimers.size>=3)discardPop(popTimers.keys().next().value);
+   const node=doc.createElement('div');node.className='cc-chat-pop';
+   const emoji=doc.createElement('span');emoji.className='cc-chat-pop-emoji';emoji.textContent=r.icon;
+   const detail=doc.createElement('span');detail.className='cc-chat-pop-label';detail.textContent=r.label+(player?' · '+player:'');
+   node.append(emoji,detail);pops.append(node);
+   popTimers.set(node,setTimeout(()=>discardPop(node),1800));
+ }
  function draw(){
-   const html=auctionChatFeed(messages,sales);if(html===lastHtml)return;
-   const closeToBottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<58;
-   const reactionFocus=feed.contains(document.activeElement)?document.activeElement?.dataset:null;
-   feed.innerHTML=html;lastHtml=html;
-   if(atFirstLoad||closeToBottom)feed.scrollTop=feed.scrollHeight;
-   if(reactionFocus?.sale&&reactionFocus?.reaction){
-     const button=[...feed.querySelectorAll('[data-sale]')].find(el=>el.dataset.sale===reactionFocus.sale&&el.dataset.reaction===reactionFocus.reaction);
-     if(button&&!button.disabled)button.focus({preventScroll:true});
+   if(!showing())return;
+   const html=auctionChatFeed(messages,[],{empty:'No messages yet. Say hello!'});
+   if(html!==lastHtml){
+     const nearBottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<58;
+     feed.innerHTML=html;lastHtml=html;
+     if(atFirstLoad||nearBottom)feed.scrollTop=feed.scrollHeight;
+   }
+   const newSales=auctionChatFeed([],sales,{newestFirst:true,empty:'Reactions appear here after a player is sold.'});
+   if(newSales!==lastSalesHtml){
+     const active=doc.activeElement;
+     const saved=purchases.contains(active)?active?.dataset:null;
+     purchases.innerHTML=newSales;lastSalesHtml=newSales;
+     if(saved?.sale&&saved?.reaction){
+       const button=[...purchases.querySelectorAll('[data-sale]')].find(el=>el.dataset.sale===saved.sale&&el.dataset.reaction===saved.reaction);
+       if(button&&!button.disabled)button.focus({preventScroll:true});
+     }
    }
    atFirstLoad=false;
  }
+ function acceptSales(rows,partial=false){
+   const next=arr(rows);
+   if(saleBaseline)for(const {reaction,player} of gainedAuctionReactions(sales,next))popup(reaction,player);
+   if(partial){
+     const row=next[0];
+     if(row)sales=sales.map(x=>keyOf(x)===keyOf(row)?row:x);
+   }else{
+     sales=next;saleBaseline=true;
+   }
+ }
  async function refresh(){
-   if(!showing())return;
+   if(!watching()||doc.hidden)return;
    if(inflight){refreshPending=true;return;}
-   const token=generation,roomId=state.roomId;
-   const call=Promise.all([
-     rpc('auction_chat_list',{p_room:roomId}),
+   const token=generation,roomId=state.roomId,snapshot=saleWrite,readMessages=showing();
+   const call=Promise.allSettled([
+     readMessages?rpc('auction_chat_list',{p_room:roomId}):null,
      rpc('auction_chat_sale_cards',{p_room:roomId,p_limit:30}),
    ]);
    inflight=call;
    try{
      const [m,s]=await call;
-     if(token!==generation||!showing())return;
-     messages=arr(m);sales=arr(s);draw();
-   }catch(e){if(token===generation&&showing())notice(e?.message||'Chat couldn’t load. It will retry.');}
-   finally{
+     if(token!==generation||!watching())return;
+     if(readMessages&&m.status==='fulfilled')messages=arr(m.value);
+     if(s.status==='fulfilled'&&snapshot===saleWrite)acceptSales(s.value);
+     else if(snapshot!==saleWrite)refreshPending=true;
+     if(showing()&&(m.status==='rejected'||s.status==='rejected'))notice('Chat couldn’t load. It will retry.');
+     draw();
+   }finally{
      if(inflight===call){inflight=null;if(refreshPending){refreshPending=false;schedule();}}
    }
  }
  function schedule(){
-   if(!showing()||delay!==null)return;
+   if(!watching()||delay!==null)return;
    delay=setTimeout(()=>{delay=null;void refresh();},110);
  }
  function stop(){
@@ -89,13 +158,13 @@ export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
    if(old)Promise.resolve(client.removeChannel(old)).catch(()=>{});
  }
  function start(){
-   if(!showing()||channel||poll!==null)return;
+   if(!watching()||channel||poll!==null)return;
    const roomId=state.roomId;
    try{
      const sub=client.channel(`cc-auction-chat-${roomId}-${++serial}`)
        .on('postgres_changes',{event:'*',schema:'public',table:'auction_chat_sync',filter:`room_id=eq.${roomId}`},schedule);
      channel=sub;
-     sub.subscribe(status=>{if(channel===sub&&showing()){subscription=status;updateView();if(status==='SUBSCRIBED')schedule();}});
+     sub.subscribe(status=>{if(channel===sub&&watching()){subscription=status;updateView();if(status==='SUBSCRIBED')schedule();}});
    }catch(_){channel=null;}
    let ticks=0;
    poll=setInterval(()=>{ticks++;if(!document.hidden&&(subscription!=='SUBSCRIBED'||ticks%4===0))schedule();},5000);
@@ -103,9 +172,9 @@ export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
  }
  function changeOpen(next){
    open=next;
-   if(!showing())stop();
-   else{atFirstLoad=true;notice('');start();}
+   if(showing()){atFirstLoad=true;notice('');schedule();}
    updateView();
+   if(showing()){draw();feed.scrollTop=feed.scrollHeight;}
  }
  toggle.addEventListener('click',()=>{if(state.enabled)changeOpen(!open);});
  close.addEventListener('click',()=>{changeOpen(false);toggle.focus({preventScroll:true});});
@@ -124,7 +193,7 @@ export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
    }catch(e){if(token===generation)notice(e?.message||'Couldn’t send message.');}
    finally{if(token===generation){sending=false;updateSend();}}
  });
- feed.addEventListener('click',async ev=>{
+ purchases.addEventListener('click',async ev=>{
    const btn=ev.target.closest('[data-sale][data-reaction]');if(!btn||btn.disabled||!showing())return;
    const {sale,reaction}=btn.dataset,token=generation,roomId=state.roomId;
    if(!REACTIONS.some(r=>r.id===reaction)||reacting.has(sale))return;
@@ -132,7 +201,11 @@ export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
    try{
      const row=await rpc('auction_chat_toggle_sale_reaction',{p_room:roomId,p_event:sale,p_reaction:reaction});
      if(token!==generation)return;
-     if(keyOf(row||{})===sale){sales=sales.map(x=>keyOf(x)===sale?row:x);draw();}
+     if(keyOf(row||{})===sale&&watching()){
+       saleWrite++;acceptSales([row],true);
+       if(row.own_reaction===reaction)popup(reaction,row.player_name);
+       draw();
+     }
      schedule();
    }catch(e){if(token===generation)notice(e?.message||'Couldn’t save reaction.');}
    finally{if(token===generation)reacting.delete(sale);}
@@ -142,14 +215,16 @@ export function mountAuctionChat({toggle,panel,shell,client,rpc}) {
    const changed=key!==state.key,visibilityChanged=!!next.enabled!==state.enabled;
    const saleChanged=String(next.saleKey??'')!==state.saleKey;
    const sendChanged=!!next.canSend!==state.canSend;
-   if(changed){
-     generation++;stop();open=false;inflight=null;refreshPending=false;sending=false;reacting.clear();
-     messages=[];sales=[];lastHtml='';atFirstLoad=true;feed.textContent='';input.value='';notice('');
+   if(changed||visibilityChanged){
+     generation++;stop();inflight=null;refreshPending=false;sending=false;reacting.clear();clearPops();
+     sales=[];saleBaseline=false;saleWrite++;lastSalesHtml='';purchases.textContent='';
+     if(changed){open=false;messages=[];lastHtml='';atFirstLoad=true;feed.textContent='';input.value='';notice('');}
    }
    state={key,roomId:next.roomId||null,enabled:!!next.enabled,canSend:!!next.canSend,saleKey:String(next.saleKey??'')};
-   if(!showing())stop();else if(changed||visibilityChanged)start();else if(saleChanged)schedule();
+   if(!watching())stop();else if(changed||visibilityChanged)start();else if(saleChanged)schedule();
    if(changed||visibilityChanged||sendChanged)updateView();
  }
+ doc.addEventListener('visibilitychange',()=>{if(doc.hidden)clearPops();else{saleBaseline=false;schedule();}});
  updateView();
  return {sync};
 }
