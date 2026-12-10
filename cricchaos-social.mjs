@@ -49,7 +49,10 @@ export function mountSocial({client,profileHost=null,gameHeader=null,document:do
  }
  profileHost.classList.add('cc-social-panel');
  profileHost.innerHTML=`<h2>Friends</h2><p class="cc-social-muted">Share your private friend code, then accept requests before sending game invites.</p>
- <form class="cc-social-form" data-social-form="profile"><label for="ccFriendName">Display name</label><input id="ccFriendName" maxlength="40" placeholder="Name friends will see" autocomplete="off"><button type="submit" data-social-enable>Turn on Friends</button></form>
+ <p data-social-username hidden>Your username: <strong></strong></p>
+ <form class="cc-social-form" data-social-form="profile" hidden><label for="ccUsername">Choose your unique username</label><input id="ccUsername" maxlength="21" placeholder="e.g. cricket_fan" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="ccUsernameHelp ccUsernameError"><small id="ccUsernameHelp">3–20 letters, numbers or underscores. Friends will see this username, and it can’t be changed after saving.</small><button type="submit">Save username</button></form>
+ <p id="ccUsernameError" class="cc-social-message" role="alert" hidden></p>
+ <p data-social-enable-row hidden><button type="button" data-social-action="enable">Turn on Friends</button></p>
  <div data-social-enabled hidden><div class="cc-social-code"><div><span class="cc-social-muted">Your friend code</span><code data-social-code></code></div><button type="button" data-social-action="copy">Copy code</button></div>
  <form class="cc-social-form" data-social-form="request"><label for="ccFriendCode">Add a friend</label><input id="ccFriendCode" maxlength="28" placeholder="Enter their friend code" autocomplete="off" autocapitalize="characters"><button type="submit">Send request</button></form>
  <div data-social-incoming hidden><h3>Friend requests</h3><ul class="cc-social-list" data-social-incoming-list></ul></div>
@@ -61,18 +64,22 @@ export function mountSocial({client,profileHost=null,gameHeader=null,document:do
  <p><button type="button" data-social-action="disable">Turn off Friends</button></p></div>
  <p class="cc-social-message" role="status" data-social-message></p>`;
  const q=s=>profileHost.querySelector(s);
- const nameInput=q('#ccFriendName'),codeInput=q('#ccFriendCode'),roomSelect=q('#ccInviteRoom'),enabled=q('[data-social-enabled]'),
-    btnEnable=q('[data-social-enable]'),inbound=q('[data-social-incoming]'),outbound=q('[data-social-outgoing]'),inbox=q('[data-social-inbox]'),msgEl=q('[data-social-message]');
+ const nameInput=q('#ccUsername'),codeInput=q('#ccFriendCode'),roomSelect=q('#ccInviteRoom'),enabled=q('[data-social-enabled]'),
+    nameForm=q('[data-social-form="profile"]'),nameMsg=q('#ccUsernameError'),handle=q('[data-social-username]'),enableRow=q('[data-social-enable-row]'),inbound=q('[data-social-incoming]'),outbound=q('[data-social-outgoing]'),inbox=q('[data-social-inbox]'),msgEl=q('[data-social-message]');
  let viewRequested=false,roomLoadStarted=false,nameEdited=false;
  let identity=null,generation=0,channel=null,poll=null,timer=null,live=false,home=null,invites=[],rooms=[],busy=false,request=null,again=false,localDismissed=new Set(),toastLast='';
  const rpc=async(name,args={})=>{const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message);return data;};
  const assign=(el,html)=>{if(el._ccSocialMarkup!==html){el._ccSocialMarkup=html;el.innerHTML=html;}};
  const say=s=>{msgEl.textContent=s||'';};
+ const usernameError=s=>{nameMsg.hidden=!s;nameMsg.textContent=s||'';if(s)nameInput.setAttribute('aria-invalid','true');else nameInput.removeAttribute('aria-invalid');};
  function render(){
    const p=home?.profile||{},active=!!p.enabled;
    enabled.hidden=!active;
-   btnEnable.textContent=active?'Save name':'Turn on Friends';
-   if(!nameEdited&&doc.activeElement!==nameInput&&nameInput.value!==(p.display_name||''))nameInput.value=p.display_name||'';
+   nameForm.hidden=!home||!!p.username;
+   handle.hidden=!p.username;
+   handle.querySelector('strong').textContent=p.username?'@'+p.username:'';
+   enableRow.hidden=!p.username||active;
+   if(!nameEdited&&doc.activeElement!==nameInput)nameInput.value='';
    q('[data-social-code]').textContent=p.code||'';
    const i=asList(home?.incoming),o=asList(home?.outgoing);
    inbound.hidden=!i.length;outbound.hidden=!o.length;
@@ -127,7 +134,7 @@ export function mountSocial({client,profileHost=null,gameHeader=null,document:do
    const u=session?.user, id=u&&!u.is_anonymous&&validId(u.id)?u.id:null;
    if(id===identity)return;
    generation++;stop();identity=id;home=null;invites=[];rooms=[];busy=false;request=null;again=false;localDismissed=new Set();
-   nameEdited=false;roomLoadStarted=false;nameInput.value='';codeInput.value='';assign(roomSelect,'<option value="">Select a room</option>');say('');render();
+   nameEdited=false;roomLoadStarted=false;nameInput.value='';usernameError('');codeInput.value='';assign(roomSelect,'<option value="">Select a room</option>');say('');render();
    if(launcher)launcher.hidden=!id;
    if(!id){if(sheet?.open)sheet.close();return;}
    try{
@@ -158,18 +165,27 @@ export function mountSocial({client,profileHost=null,gameHeader=null,document:do
    const target=ev.target.closest('[data-social-toast]');if(!target)return;
    ev.preventDefault();void openInvite(target.dataset.id,target.dataset.socialToast==='join');
  });
- nameInput.addEventListener('input',()=>{nameEdited=true;});
+ nameInput.addEventListener('input',()=>{nameEdited=true;usernameError('');say('');});
  profileHost.addEventListener('submit',ev=>{
    const type=ev.target.dataset.socialForm;if(!type)return;ev.preventDefault();
    void act(async token=>{
-     const name=nameInput.value.trim(),code=friendCode(codeInput.value);
-     if(type==='profile'&&!name)throw Error('Enter the name friends should see.');
+     const name=nameInput.value.trim().replace(/^@/,'').toLowerCase(),code=friendCode(codeInput.value);
+     if(type==='profile'&&!/^[a-z0-9_]{3,20}$/.test(name)){
+       usernameError('Use 3–20 letters, numbers, or underscores.');nameInput.focus();return;
+     }
      if(type==='request'&&!/^[0-9A-F]{16}$/.test(code))throw Error('Enter a valid 16-character friend code.');
-     const result=await (type==='profile'?rpc('cc_friends_set_profile',{p_enabled:true,p_display_name:name}):rpc('cc_friends_send',{p_code:code}));
+     let result;
+     try{
+       result=await (type==='profile'?rpc('cc_profile_claim_username',{p_username:name}):rpc('cc_friends_send',{p_code:code}));
+     }catch(err){
+       if(type!=='profile')throw err;
+       if(token===generation){usernameError(err.message||'Couldn’t save that username.');nameInput.focus();}
+       return;
+     }
      if(token!==generation)return;
-     home=result;if(type==='request')codeInput.value='';else nameEdited=false;
-     say(type==='profile'?'Friends profile saved.':'Friend request sent.');render();
-     if(type==='profile')await loadRooms();
+     home=result;if(type==='request')codeInput.value='';else {nameEdited=false;usernameError('');}
+     say(type==='profile'?'Username saved.':'Friend request sent.');render();
+     if(type==='profile'&&home?.profile?.enabled)await loadRooms();
    });
  });
  profileHost.addEventListener('click',ev=>{
@@ -193,11 +209,12 @@ export function mountSocial({client,profileHost=null,gameHeader=null,document:do
      if(action==='disable'&&!confirm('Turn off new friend requests and game invites?'))return;
      let result;
      if(action==='remove')result=await rpc('cc_friends_remove',{p_peer:id});
-     else if(action==='disable')result=await rpc('cc_friends_set_profile',{p_enabled:false,p_display_name:null});
+     else if(action==='enable'||action==='disable')result=await rpc('cc_friends_set_profile',{p_enabled:action==='enable'});
      else if(['accept','decline','withdraw'].includes(action))result=await rpc('cc_friends_respond',{p_request:id,p_action:action});
      else return;
      if(token!==generation)return;home=result;render();
-     say(action==='accept'?'Friend added.':action==='disable'?'Friends turned off.':'Friends updated.');
+     say(action==='accept'?'Friend added.':action==='disable'?'Friends turned off.':action==='enable'?'Friends turned on.':'Friends updated.');
+     if(action==='enable')await loadRooms();
    });
  });
  async function showProfile(){
