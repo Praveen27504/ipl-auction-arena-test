@@ -1,0 +1,95 @@
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import {SUPABASE_URL,SUPABASE_KEY} from './games/config.js';
+const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const app=$('app');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=x=>/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(x||'')?x:null;
+const pending=()=>uid(new URL(location.href).searchParams.get('invite'))||uid(sessionStorage.getItem('ccFantasyPending'));
+const date=x=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}).format(new Date(x))+' IST';
+async function rpc(n,args){const {data,error}=await db.rpc('cc_fantasy_'+n,args||{});if(error)throw Error(error.message);return data;}
+let league=null,view=null,selected=null,draft={players:[],captain:'',vice:''},busy=false,readGeneration=0;
+function message(text,error=false){$('notice').textContent=text;$('notice').classList.toggle('error',error);}
+function guard(fn){return async(e)=>{e?.preventDefault();if(busy)return;busy=true;try{await fn(e)}catch(x){message(x.message||'Could not load Fantasy Club',true)}finally{busy=false}}}
+function on(id,event,fn){$(id)?.addEventListener(event,guard(fn));}
+function replaceQuery(key,value){const u=new URL(location.href);u.search='';if(key)u.searchParams.set(key,value);history.replaceState(null,'',u);}
+async function start(){
+ const invite=pending();
+ if(invite)sessionStorage.setItem('ccFantasyPending',invite);
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){
+   app.innerHTML='<section class="panel"><h2>Join with Google</h2><p class="soft">Use the Google account you play CricChaos with.</p><button class="primary" id="login">Continue with Google</button></section>';
+   on('login','click',async()=>{const u=new URL(location.pathname,location.origin);if(invite)u.searchParams.set('invite',invite);const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:u.href}});if(error)throw error;});
+   return;
+ }
+ if(invite){
+   app.innerHTML='<section class="panel"><h2>You have a league invite</h2><form id="join"><label>Nickname<input name="nick" required minlength="2" maxlength="24" autocomplete="nickname"></label><button class="primary">Join friends’ league</button></form><br><button id="skip">Back to my leagues</button></section>';
+   on('join','submit',async e=>{const id=await rpc('join',{p_invite:invite,p_nick:new FormData(e.currentTarget).get('nick')});sessionStorage.removeItem('ccFantasyPending');await openLeague(id);});
+   on('skip','click',async()=>{sessionStorage.removeItem('ccFantasyPending');replaceQuery();await lobby();});
+   return;
+ }
+ const id=uid(new URL(location.href).searchParams.get('league'));if(id){try{await openLeague(id);return;}catch(x){message(x.message,true);}}
+ await lobby();
+}
+async function lobby(){
+ ++readGeneration;league=null;selected=null;view=null;
+ const list=await rpc('my');
+ app.innerHTML='<section class="panel"><h2>Create a friends’ league</h2><form id="create"><label>League name<input name="title" value="IND vs SL Fantasy" required minlength="2" maxlength="48"></label><label>Your nickname<input name="nick" autocomplete="nickname" required minlength="2" maxlength="24"></label><button class="primary">Create league</button></form></section><section class="panel"><h2>My leagues</h2><div id="leagues" class="row">'+(list.length?list.map(x=>'<button data-league="'+esc(x.id)+'">'+esc(x.title)+'</button>').join(''):'<p class="soft">No leagues yet. Create one or open an invite from a friend.</p>')+'</div></section>';
+ on('create','submit',async e=>{const f=new FormData(e.currentTarget);await openLeague(await rpc('create',{p_title:f.get('title'),p_nick:f.get('nick')}));});
+ for(const b of $('leagues').querySelectorAll('button'))b.addEventListener('click',guard(()=>openLeague(b.dataset.league)));
+}
+async function openLeague(id){
+ const gen=++readGeneration;
+ const next=await rpc('view',{p_league:id,p_match:null});
+ if(gen!==readGeneration)return;
+ league=id;view=next;selected=next.selected_match;replaceQuery('league',id);loadDraft();render();message('');
+}
+function loadDraft(){draft=view.entry?structuredClone(view.entry):{players:[],captain:'',vice:''};}
+function score(x){return Number(x||0).toLocaleString('en-IN',{maximumFractionDigits:1});}
+function match(){return view.matches.find(x=>x.id===selected);}
+function boardHtml(){return '<h2>Series leaderboard</h2><table class="leader"><thead><tr><th>Friend</th><th>This match</th><th>Series</th></tr></thead><tbody>'+view.board.map((x,i)=>'<tr class="'+(x.you?'you':'')+'"><td>'+esc(i+1)+' · '+esc(x.name)+(x.you?' (you)':'')+'</td><td>'+score(x.match_points)+'</td><td><strong>'+score(x.series_points)+'</strong></td></tr>').join('')+'</tbody></table>';}
+function liveText(f){return f.score_at?'Scorecard updated '+date(f.score_at):f.locked?'Waiting for verified scorecard data.':'Picks lock '+date(f.starts_at)+'. Live-score connection not yet verified.';}
+function render(){
+ const f=match();
+ app.innerHTML='<div class="row spread"><h2>'+esc(view.title)+'</h2><div class="row">'+(view.invite?'<button id="copy">Copy invite link</button>':'')+'<button id="back">My leagues</button></div></div>'+
+ '<nav class="matches" aria-label="Matches">'+view.matches.map(x=>'<button class="'+(x.id===selected?'selected':'')+'" data-match="'+esc(x.id)+'">'+esc(x.label)+'<br><small>'+esc(x.venue)+'</small></button>').join('')+'</nav>'+
+ '<div class="layout"><section class="panel"><h2>'+esc(f.label)+' · '+esc(f.venue)+'</h2><p class="soft" id="matchInfo">'+esc(liveText(f))+'</p><div id="picks"></div></section><section class="panel" id="board">'+boardHtml()+'</section></div>';
+ drawPicks();
+ on('back','click',async()=>{replaceQuery();await lobby();});
+ on('copy','click',async()=>{const u=new URL(location.pathname,location.origin);u.searchParams.set('invite',view.invite);try{await navigator.clipboard.writeText(u.href);message('Invite copied. Share it with the friends you want to join.')}catch{message(u.href)}});
+ for(const b of app.querySelectorAll('[data-match]'))b.addEventListener('click',guard(async()=>{const gen=++readGeneration;const next=await rpc('view',{p_league:league,p_match:b.dataset.match});if(gen!==readGeneration)return;view=next;selected=next.selected_match;loadDraft();render();message('');}));
+}
+function drawPicks(){
+ const f=match();const picks=$('picks');const roster=view.roster;
+ const options=v=>'<option value="">Choose</option>'+draft.players.map(x=>'<option value="'+esc(x)+'"'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
+ const stat=x=>x.points==null?'': ' · '+score(x.points)+' pts';
+ if(f.locked){
+   const mine=roster.filter(x=>draft.players.includes(x.player));
+   picks.innerHTML='<h3>Your XI · locked</h3>'+(mine.length?'<div class="playerlist">'+mine.map(x=>'<label><span>'+esc(x.player)+'<small>'+esc(x.side)+(x.player===draft.captain?' · C':x.player===draft.vice?' · VC':'')+stat(x)+'</small></span></label>').join('')+'</div>':'<p class="soft">No XI submitted for this match.</p>');
+   return;
+ }
+ picks.innerHTML='<h3>Pick your XI <small>'+draft.players.length+'/11</small></h3>'+
+ '<div class="playerlist">'+roster.map(x=>'<label><input type="checkbox" value="'+esc(x.player)+'"'+(draft.players.includes(x.player)?' checked':'')+'><span>'+esc(x.player)+'<small>'+esc(x.side)+(x.keeper?' · WK':'')+'</small></span></label>').join('')+'</div>'+
+ '<div class="cap-setup"><label>Captain · 2×<select id="cap">'+options(draft.captain)+'</select></label><label>Vice-captain · 1.5×<select id="vice">'+options(draft.vice)+'</select></label></div>'+
+ '<button class="primary" id="save">Save XI</button>';
+ for(const b of picks.querySelectorAll('input'))b.addEventListener('change',()=>{
+   const list=picks.querySelector('.playerlist'), scroll=list.scrollTop;
+   if(b.checked&&draft.players.length>=11){b.checked=false;message('Your XI is full. Remove a player first.',true);return}
+   draft.players=b.checked?[...draft.players,b.value]:draft.players.filter(v=>v!==b.value);
+   if(!draft.players.includes(draft.captain))draft.captain='';
+   if(!draft.players.includes(draft.vice))draft.vice='';
+   drawPicks();const fresh=picks.querySelector('.playerlist');fresh.scrollTop=scroll;[...fresh.querySelectorAll('input')].find(x=>x.value===b.value)?.focus({preventScroll:true});
+ });
+ $('cap').onchange=e=>draft.captain=e.currentTarget.value;
+ $('vice').onchange=e=>draft.vice=e.currentTarget.value;
+ on('save','click',async()=>{await rpc('save',{p_league:league,p_match:selected,p_players:draft.players,p_captain:draft.captain,p_vice:draft.vice});message('XI saved. You can edit it until the match locks.');});
+}
+setInterval(async()=>{
+ if(!league||!selected||busy||document.hidden)return;
+ const gen=readGeneration;
+ try{const data=await rpc('view',{p_league:league,p_match:selected});if(gen!==readGeneration||busy)return;
+ const lockedBefore=match()?.locked;view=data;$('board').innerHTML=boardHtml();$('matchInfo').textContent=liveText(match());
+ if(match().locked){if(!lockedBefore)loadDraft();drawPicks();}
+ }catch{/* Last verified snapshot remains visible. */}
+},20000);
+start().catch(x=>{app.textContent='Could not load the league.';message(x.message,true)});
