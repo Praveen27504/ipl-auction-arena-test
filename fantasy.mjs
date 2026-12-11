@@ -1,6 +1,6 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {SUPABASE_URL,SUPABASE_KEY} from './games/config.js';
-import {compareXis} from './fantasy-compare.mjs?v=3';
+import {compareXis,rankPlayerPoints} from './fantasy-compare.mjs?v=4';
 const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -11,7 +11,7 @@ const date=x=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',hour:
 async function rpc(n,args){const {data,error}=await db.rpc('cc_fantasy_'+n,args||{});if(error)throw Error(error.message);return data;}
 const roles=['Batsman','Bowler','Keeper','All-rounder'];
 const fixtureId=x=>/^[a-z0-9-]{1,80}$/i.test(x||'')?x:null;
-let comparisons=null;
+let comparisons=null,refreshing=false,lastChecked=null,playerPointsKey=null;
 let league=null,view=null,selected=null,draft={players:[],captain:'',vice:''},busy=false,readGeneration=0;
 function message(text,error=false){$('notice').textContent=text;$('notice').classList.toggle('error',error);}
 function guard(fn){return async(e)=>{e?.preventDefault();if(busy)return;busy=true;try{await fn(e)}catch(x){message(x.message||'Could not load Fantasy Club',true)}finally{busy=false}}}
@@ -60,22 +60,44 @@ async function openLeague(id){
  const gen=++readGeneration;
  const next=await rpc('view',{p_league:id,p_match:null});
  if(gen!==readGeneration)return;
- league=id;view=next;selected=next.selected_match;comparisons=null;replaceQuery('league',id);loadDraft();render();message('');
+ league=id;view=next;selected=next.selected_match;comparisons=null;lastChecked=new Date();replaceQuery('league',id);loadDraft();render();message('');
 }
 function loadDraft(){draft=view.entry?structuredClone(view.entry):{players:[],captain:'',vice:''};}
 function score(x){return Number(x||0).toLocaleString('en-IN',{maximumFractionDigits:1});}
 function match(){return view.matches.find(x=>x.id===selected);}
 function boardHtml(){return '<h2>'+ (view.fixture_id?'Match leaderboard':'Series leaderboard')+'</h2><table class="leader"><thead><tr><th>Friend</th><th>This match</th>'+(!view.fixture_id?'<th>Series</th>':'')+'</tr></thead><tbody>'+view.board.map((x,i)=>'<tr class="'+(x.you?'you':'')+'"><td>'+esc(i+1)+' · '+esc(x.name)+(x.you?' (you)':'')+'</td><td>'+score(x.match_points)+'</td>'+(!view.fixture_id?'<td><strong>'+score(x.series_points)+'</strong></td>':'')+'</tr>').join('')+'</tbody></table>';}
+function drawPlayerPoints(){
+ const shell=$('playerPoints');if(!shell)return;
+ const f=match();
+ const rows=rankPlayerPoints(view.roster,view.entry,f.state);
+ const key=JSON.stringify([selected,f.state,rows.map(x=>[x.player,x.side,x.role,x.points,x.mine,x.multiplier])]);
+ if(playerPointsKey===key&&shell.hasChildNodes())return;
+ playerPointsKey=key;
+ const scroll=shell.querySelector('.points-scroll')?.scrollTop??0;
+ shell.innerHTML='<h2>Player points</h2><p class="soft points-note">Highest first · Your saved XI is highlighted.</p>'+
+  (f.state==='void'?'<p class="soft">Match voided. No points awarded.</p>':!rows.some(p=>p.points!==null)?'<p class="soft">Waiting for verified scores.</p>':'')+
+  '<div class="points-scroll" tabindex="0" aria-label="All players ranked by match points"><table class="leader points-table"><thead><tr><th scope="col">Player</th><th scope="col">Points</th></tr></thead><tbody>'+
+  rows.map(p=>'<tr'+(p.mine?' class="points-mine"':'')+'><th scope="row">'+
+   (p.rank===null?'':'<span class="points-rank">'+p.rank+'.</span> ')+esc(p.player)+
+   '<small>'+esc(p.side)+' · '+esc(p.role)+(p.mine?' · My XI':'')+(p.multiplier===2?' · C':p.multiplier===1.5?' · VC':'')+'</small></th>'+
+   '<td>'+(p.points===null?'—':'<strong>'+score(p.points)+'</strong>')+
+   (p.adjusted!==null&&p.multiplier!==1?'<small>'+score(p.adjusted)+' for you</small>':'')+'</td></tr>').join('')+'</tbody></table></div>';
+ shell.querySelector('.points-scroll').scrollTop=scroll;
+}
+function showRefresh(){
+ const t=$('pointsRefresh');if(!t)return;
+ t.textContent='Checks every 20 sec while open'+(lastChecked?' · Last checked '+new Intl.DateTimeFormat('en-IN',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'Asia/Kolkata'}).format(lastChecked)+' IST':'');
+}
 function liveText(f){return f.score_at?'Scorecard updated '+date(f.score_at):f.locked?'Waiting for verified scorecard data.':'Picks lock '+date(f.starts_at)+'. Live-score connection not yet verified.';}
 function render(){
  const f=match();
  app.innerHTML='<div class="row spread"><h2>'+esc(view.title)+'</h2><div class="row">'+(view.invite?'<button id="copy">Copy invite link</button>':'')+'<button id="back">My leagues</button></div></div>'+
  '<nav class="matches" aria-label="Matches">'+view.matches.map(x=>'<button class="'+(x.id===selected?'selected':'')+'" data-match="'+esc(x.id)+'">'+esc(x.label)+'<br><small>'+esc(x.venue)+'</small></button>').join('')+'</nav>'+
- '<div class="layout"><section class="panel"><h2>'+esc(f.label)+' · '+esc(f.venue)+'</h2><p class="soft" id="matchInfo">'+esc(liveText(f))+'</p><div id="picks"></div></section><section class="panel" id="board">'+boardHtml()+'</section></div><section class="panel" id="comparison"></section>';
- drawPicks();drawCompare();
+ '<div class="layout fantasy-three"><section class="panel picks-panel"><h2>'+esc(f.label)+' · '+esc(f.venue)+'</h2><p class="soft" id="matchInfo">'+esc(liveText(f))+'</p><div id="picks"></div></section><section class="panel"><div id="board">'+boardHtml()+'</div><p class="soft points-note" id="pointsRefresh"></p></section><section class="panel" id="playerPoints"></section></div><section class="panel" id="comparison"></section>';
+ drawPicks();drawCompare();drawPlayerPoints();showRefresh();
  on('back','click',async()=>{replaceQuery();await lobby();});
  on('copy','click',async()=>{const u=new URL(location.pathname,location.origin);u.searchParams.set('invite',view.invite);try{await navigator.clipboard.writeText(u.href);message('Invite copied. Share it with the friends you want to join.')}catch{message(u.href)}});
- for(const b of app.querySelectorAll('[data-match]'))b.addEventListener('click',guard(async()=>{const gen=++readGeneration;const next=await rpc('view',{p_league:league,p_match:b.dataset.match});if(gen!==readGeneration)return;view=next;selected=next.selected_match;comparisons=null;loadDraft();render();message('');}));
+ for(const b of app.querySelectorAll('[data-match]'))b.addEventListener('click',guard(async()=>{const gen=++readGeneration;const next=await rpc('view',{p_league:league,p_match:b.dataset.match});if(gen!==readGeneration)return;view=next;selected=next.selected_match;comparisons=null;lastChecked=new Date();loadDraft();render();message('');}));
 }
 function drawPicks(){
  const f=match();const picks=$('picks');const roster=view.roster;
@@ -100,7 +122,7 @@ function drawPicks(){
  });
  $('cap').onchange=e=>draft.captain=e.currentTarget.value;
  $('vice').onchange=e=>draft.vice=e.currentTarget.value;
- on('save','click',async()=>{await rpc('save',{p_league:league,p_match:selected,p_players:draft.players,p_captain:draft.captain,p_vice:draft.vice});message('XI saved. You can edit it until the match locks.');});
+ on('save','click',async()=>{++readGeneration;await rpc('save',{p_league:league,p_match:selected,p_players:draft.players,p_captain:draft.captain,p_vice:draft.vice});view.entry=structuredClone(draft);drawPlayerPoints();message('XI saved. You can edit it until the match locks.');});
 }
 const compareStamp=()=>String(match()?.state)+':'+String(match()?.score_at);
 async function getComparison(){const stamp=compareStamp();return {...await rpc('compare',{p_league:league,p_match:selected}),stamp};}
@@ -144,11 +166,14 @@ function drawCompare(){
  }
  $('compareLeft').onchange=update;$('compareRight').onchange=update;update();
 }
-setInterval(async()=>{
- if(!league||!selected||busy||document.hidden)return;
+async function refreshLeague(){
+ if(!league||!selected||busy||refreshing||document.hidden)return;
+ refreshing=true;
  const gen=readGeneration;
  try{const data=await rpc('view',{p_league:league,p_match:selected});if(gen!==readGeneration||busy)return;
- const lockedBefore=match()?.locked;view=data;$('board').innerHTML=boardHtml();$('matchInfo').textContent=liveText(match());
+ const lockedBefore=match()?.locked;view=data;lastChecked=new Date();
+ const nextBoard=boardHtml();if($('board').innerHTML!==nextBoard)$('board').innerHTML=nextBoard;
+ $('matchInfo').textContent=liveText(match());drawPlayerPoints();showRefresh();
  if(match().locked){
    if(!lockedBefore){loadDraft();drawCompare();}
    drawPicks();
@@ -158,6 +183,8 @@ setInterval(async()=>{
     if(gen===readGeneration&&comparisons===previous){comparisons={...next,left:previous.left,right:previous.right};drawCompare();}
    }
  }
- }catch{/* Last verified snapshot remains visible. */}
-},20000);
+ }catch{/* Last verified snapshot remains visible. */}finally{refreshing=false;}
+}
+setInterval(refreshLeague,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLeague();});
 start().catch(x=>{app.textContent='Could not load the league.';message(x.message,true)});

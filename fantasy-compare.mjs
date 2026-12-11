@@ -30,3 +30,25 @@ export function compareXis(left, right, state = 'scheduled') {
   groups.same.sort((a,b)=>collator.compare(a.name,b.name));
   return {...groups,leftTotal,rightTotal,hasRecorded};
 }
+
+export function rankPlayerPoints(roster, entry, state) {
+  const picked = new Set(entry?.players ?? []);
+  let rows = roster.map(p => {
+    const raw = p.points == null || p.points === '' ? null : Number(p.points);
+    const points = state === 'void' ? null : Number.isFinite(raw) ? raw : state === 'final' ? 0 : null;
+    const mine = picked.has(p.player);
+    const multiplier = mine ? weight(entry,p.player) : 1;
+    return {...p,points,mine,multiplier,adjusted:mine && points !== null ? points*multiplier : null};
+  });
+  rows.sort((a,b)=>{
+    if ((a.points===null)!==(b.points===null)) return a.points===null?1:-1;
+    return (b.points??0)-(a.points??0)||collator.compare(a.player,b.player);
+  });
+  let rank=0,previous=null;
+  return rows.map((p,i)=>{
+    if (p.points===null) return {...p,rank:null};
+    if (p.points!==previous)rank=i+1;
+    previous=p.points;
+    return {...p,rank};
+  });
+}
