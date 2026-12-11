@@ -1,5 +1,6 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {SUPABASE_URL,SUPABASE_KEY} from './games/config.js';
+import {compareXis} from './fantasy-compare.mjs?v=3';
 const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -101,14 +102,16 @@ function drawPicks(){
  $('vice').onchange=e=>draft.vice=e.currentTarget.value;
  on('save','click',async()=>{await rpc('save',{p_league:league,p_match:selected,p_players:draft.players,p_captain:draft.captain,p_vice:draft.vice});message('XI saved. You can edit it until the match locks.');});
 }
+const compareStamp=()=>String(match()?.state)+':'+String(match()?.score_at);
+async function getComparison(){const stamp=compareStamp();return {...await rpc('compare',{p_league:league,p_match:selected}),stamp};}
 function drawCompare(){
  const slot=$('comparison');if(!slot||!match())return;
  slot.innerHTML='<h2>Compare XIs</h2>';
  if(!match().locked){slot.innerHTML+='<p class="soft">Friends’ picks are hidden until this match locks.</p>';return;}
  if(!comparisons){slot.innerHTML+='<button id="compareLoad">Compare participants</button>';
-  on('compareLoad','click',async()=>{comparisons=await rpc('compare',{p_league:league,p_match:selected});drawCompare();});return;}
+  on('compareLoad','click',async()=>{comparisons=await getComparison();drawCompare();});return;}
  const entries=comparisons.entries||[];
- if(entries.length<2){slot.innerHTML+='<p class="soft">At least two players need to save an XI for this match.</p><button id="compareRefresh">Refresh XIs</button>';on('compareRefresh','click',async()=>{comparisons=await rpc('compare',{p_league:league,p_match:selected});drawCompare();});return;}
+ if(entries.length<2){slot.innerHTML+='<p class="soft">At least two players need to save an XI for this match.</p><button id="compareRefresh">Refresh XIs</button>';on('compareRefresh','click',async()=>{comparisons=await getComparison();drawCompare();});return;}
  const left=Math.min(comparisons.left??Math.max(0,entries.findIndex(x=>x.you)),entries.length-1),right=Math.min(comparisons.right??(left===0?1:0),entries.length-1);
  const opts=idx=>entries.map((e,i)=>'<option value="'+i+'"'+(i===idx?' selected':'')+'>'+esc(e.name)+'</option>').join('');
  slot.innerHTML+='<div class="cap-setup"><label>Participant 1<select id="compareLeft">'+opts(left)+'</select></label><label>Participant 2<select id="compareRight">'+opts(right)+'</select></label></div><div id="compareResult"></div>';
@@ -116,10 +119,28 @@ function drawCompare(){
   const a=Number($('compareLeft').value),b=Number($('compareRight').value);
   comparisons.left=a;comparisons.right=b;
   if(a===b){$('compareResult').innerHTML='<p class="soft">Choose two different participants.</p>';return;}
-  const l=entries[a],r=entries[b], ls=new Set(l.players.map(x=>x.name)), rs=new Set(r.players.map(x=>x.name));
-  const shared=[...ls].filter(x=>rs.has(x)).length;
-  const col=(x,other)=>'<section><h3>'+esc(x.name)+'</h3><ol>'+x.players.map(p=>'<li class="'+(other.has(p.name)?'shared':'')+'"><strong>'+esc(p.name)+(p.name===x.captain?' · C':p.name===x.vice?' · VC':'')+'</strong><small>'+esc(p.side)+' · '+esc(p.role)+(other.has(p.name)?' · Shared':'')+(p.adjusted==null?'':' · '+score(p.adjusted)+' pts')+'</small></li>').join('')+'</ol></section>';
-  $('compareResult').innerHTML='<p class="soft">'+shared+' shared picks · '+(l.players.length-shared)+' unique to '+esc(l.name)+' · '+(r.players.length-shared)+' unique to '+esc(r.name)+'</p><div class="compare-grid">'+col(l,rs)+col(r,ls)+'</div>';
+  const l=entries[a],r=entries[b],result=compareXis(l,r,match().state);
+  const label=m=>m===2?'C · 2×':m===1.5?'VC · 1.5×':'';
+  function playerSide(p,m){
+   if(m===null)return '<td class="swing-muted">Not picked</td>';
+   return '<td><strong>'+(p===null?'—':score(p))+'</strong>'+(label(m)?'<small>'+label(m)+'</small>':'')+'</td>';
+  }
+  function table(title,desc,rows,empty){
+   return '<div class="swing-group"><h3>'+title+' <small>'+rows.length+'</small></h3><p class="soft">'+desc+'</p>'+
+     (rows.length?'<div class="swing-scroll"><table class="swing-table"><thead><tr><th>Player</th><th>'+esc(l.name)+'</th><th>'+esc(r.name)+'</th><th>Point swing</th></tr></thead><tbody>'+rows.map(row=>{
+      const d=row.swing;
+      return '<tr><th scope="row">'+esc(row.name)+'<small>'+esc(row.side)+' · '+esc(row.role)+'</small></th>'+
+       playerSide(row.aPoints,row.aWeight)+playerSide(row.bPoints,row.bWeight)+
+       '<td class="'+(d?'swing-positive':'swing-muted')+'">'+(d===null?'Pending':d===0?'No swing':'+'+score(Math.abs(d))+' '+esc(d>0?l.name:r.name))+'</td></tr>';
+     }).join('')+'</tbody></table></div>':'<p class="soft">'+empty+'</p>')+'</div>';
+  }
+  const diff=result.leftTotal-result.rightTotal;
+  const points=!result.hasRecorded?'Waiting for verified player scores.':score(result.leftTotal)+' to '+score(result.rightTotal)+(diff?' · '+(diff>0?l.name:r.name)+' leads by '+score(Math.abs(diff)):' · Tied');
+  $('compareResult').innerHTML='<p class="swing-total"><strong>'+esc(points)+'</strong></p>'+
+   table('1. Different picks','Players picked by only one participant, largest point swing first.',result.distinct,'Both participants picked the same players.')+
+   table('2. Captaincy differences','Shared players with different captain, vice-captain, or standard multipliers.',result.captaincy,'No shared players have different multipliers.')+
+   table('3. Common picks','Same player and same multiplier. These points cancel out in the comparison.',result.same,'No shared picks with the same multiplier.');
+
  }
  $('compareLeft').onchange=update;$('compareRight').onchange=update;update();
 }
@@ -128,7 +149,15 @@ setInterval(async()=>{
  const gen=readGeneration;
  try{const data=await rpc('view',{p_league:league,p_match:selected});if(gen!==readGeneration||busy)return;
  const lockedBefore=match()?.locked;view=data;$('board').innerHTML=boardHtml();$('matchInfo').textContent=liveText(match());
- if(match().locked){if(!lockedBefore){loadDraft();drawCompare();}drawPicks();}
+ if(match().locked){
+   if(!lockedBefore){loadDraft();drawCompare();}
+   drawPicks();
+   if(comparisons&&comparisons.stamp!==compareStamp()){
+    const previous=comparisons;
+    const next=await getComparison();
+    if(gen===readGeneration&&comparisons===previous){comparisons={...next,left:previous.left,right:previous.right};drawCompare();}
+   }
+ }
  }catch{/* Last verified snapshot remains visible. */}
 },20000);
 start().catch(x=>{app.textContent='Could not load the league.';message(x.message,true)});
