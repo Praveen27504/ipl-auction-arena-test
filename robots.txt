@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ipl-auction-live-chi.vercel.app/sitemap.xml
