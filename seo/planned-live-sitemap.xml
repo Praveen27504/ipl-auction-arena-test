@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Publish as /sitemap.xml only after all listed game guides and gameplay routes exist on LIVE. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ipl-auction-live-chi.vercel.app/</loc></url>
+  <url><loc>https://ipl-auction-live-chi.vercel.app/play/ipl-auction-game.html</loc></url>
+  <url><loc>https://ipl-auction-live-chi.vercel.app/play/cricket-impostor-game.html</loc></url>
+  <url><loc>https://ipl-auction-live-chi.vercel.app/play/guess-the-cricketer.html</loc></url>
+  <url><loc>https://ipl-auction-live-chi.vercel.app/play/cricket-higher-or-lower.html</loc></url>
+</urlset>
