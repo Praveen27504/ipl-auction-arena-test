@@ -14,7 +14,7 @@ export function fixtureResult(f, teamName) {
 
 const article=(label,heading,body,extra='')=>`<article class="fixture news-article"><span class="news-eyebrow">${e(label)}</span><h3>${e(heading)}</h3><p>${e(body)}</p>${extra}</article>`;
 
-export function renderTournamentNews(data,edition=1) {
+export function renderTournamentNews(data,edition=1,{mention=e}={}) {
   const standings=data?.standings||[], fixtures=data?.fixtures||[];
   const completed=fixtures.filter(f=>f.status==='completed').sort((a,b)=>b.match_number-a.match_number);
   const pending=fixtures.find(f=>!['completed','cancelled'].includes(f.status));
@@ -31,8 +31,7 @@ export function renderTournamentNews(data,edition=1) {
   }
   const stats=data?.statistics||{},o=stats.orange_cap,p=stats.purple_cap;
   if(o?.name&&p?.name){
-    lines.push(article(champion?'Awards':'Cap watch',`${o.name} leads the runs; ${p.name} leads the wickets`,
-      `${o.name}: ${o.runs} runs for ${teamName(o.team_id)}. ${p.name}: ${p.wickets} wickets for ${teamName(p.team_id)}.`));
+    lines.push(`<article class="fixture news-article"><span class="news-eyebrow">${champion?'Awards':'Cap watch'}</span><h3>${mention(o.name,o.player_id)} leads the runs; ${mention(p.name,p.player_id)} leads the wickets</h3><p>${mention(o.name,o.player_id)}: ${e(o.runs)} runs for ${e(teamName(o.team_id))}. ${mention(p.name,p.player_id)}: ${e(p.wickets)} wickets for ${e(teamName(p.team_id))}.</p></article>`);
   }
   const latest=completed.slice(0,3).filter(f=>f.winner_team_id&&f.fixture_id);
   return `<section class="section tournament-news" aria-label="Tournament news">
