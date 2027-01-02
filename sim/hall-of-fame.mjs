@@ -15,23 +15,23 @@ const categories = [
   ['super_over_finishes','Super Over finishes',r => `Won after ${number(r.super_overs)} Super Over${Number(r.super_overs) === 1 ? '' : 's'}`],
 ];
 const source = r => `Simulation ${number(r.edition)} · ${esc(r.label)}${r.venue ? ' · '+esc(r.venue) : ''}`;
-function record(r, value) {
+function record(r, value, mention) {
   const tournament = esc(r.tournament_id), fixture = esc(r.fixture_id);
-  const team = esc(r.team_name), opponent = esc(r.opponent_name), player = esc(r.player);
+  const team = esc(r.team_name), opponent = esc(r.opponent_name), player = r.player?mention(r.player,r.player_id,'large'):'';
   return `<div class="fixture"><div><b>${esc(value)}</b> · ${player ? player+' ('+team+')' : team}${opponent ? ' vs '+opponent : ''}</div><div class="small muted">${source(r)}</div>${
     tournament && fixture ? `<button type="button" class="secondary" data-action="hof-scorecard" data-tournament="${tournament}" data-fixture="${fixture}">View scorecard</button>` : ''
   }</div>`;
 }
-export function renderHallOfFame(payload) {
+export function renderHallOfFame(payload,{mention=esc}={}) {
   const data = payload && typeof payload === 'object' ? payload : {};
   const open = Number(data.matches) > 0;
   const recordList = categories.map(([key,label,value]) => {
     const all = rows(data.records?.[key]);
     if (!all.length && key === 'super_over_finishes') return '';
     return `<section class="section"><h3>${label}${all.length>1 && key!=='super_over_finishes' ? ' <span class="chip">Joint record</span>' : ''}</h3>${
-      all.length ? record(all[0],value(all[0])) : '<p class="muted">No qualifying match yet.</p>'
+      all.length ? record(all[0],value(all[0]),mention) : '<p class="muted">No qualifying match yet.</p>'
     }${all.length>1 ? `<details><summary>${all.length-1} more ${key==='super_over_finishes' ? 'result' : 'record holder'}${all.length===2 ? '' : 's'}</summary>${
-      all.slice(1).map(r => record(r,value(r))).join('')
+      all.slice(1).map(r => record(r,value(r),mention)).join('')
     }</details>` : ''}</section>`;
   }).join('');
   const titles = rows(data.titles);
