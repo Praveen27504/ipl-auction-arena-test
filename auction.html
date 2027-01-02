@@ -1079,12 +1079,13 @@ const classicAuctionPortraits={
     "photo_url": "auction-portraits/matthew-hayden-d0d9a1b1.jpg"
   },
   "IN:ms dhoni": {
-    "source": "https://commons.wikimedia.org/wiki/File:MS_Dhoni_bowling.jpg",
-    "artist": "Blnguyen",
-    "license": "CC BY-SA 3.0",
-    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
-    "file": "File:MS Dhoni bowling.jpg",
-    "photo_url": "auction-portraits/ms-dhoni-861c4c36.jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:MS_Dhoni_in_2011.jpg",
+    "artist": "Bollywood Hungama",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "origin_url": "https://www.bollywoodhungama.com/news/parties-and-events/ms-dhoni-and-other-cricketers-at-harsha-bhogles-book-launch/ms-dhoni-and-other-cricketers-at-harsha-bhogles-book-launch-5/",
+    "file": "File:MS Dhoni in 2011.jpg",
+    "photo_url": "auction-portraits/ms-dhoni-csk-2011.svg"
   },
   "IN:murali vijay": {
     "source": "https://commons.wikimedia.org/wiki/File:Muralivijay.jpg",
@@ -1998,8 +1999,8 @@ function renderIntegratedTournament(){
  if(sim12bRoot?.isConnected&&sim12bKey===key)return;
  const root=document.createElement('div');root.id='integratedTournament';root.textContent='Loading tournament...';
  $('panel').replaceChildren(root);sim12bRoot=root;sim12bKey=key;
- const context={roomId:room.id,userId:me,call:rpc,getRoom:()=>room,getTeams:()=>teams,getPlayers:()=>players,isCurrent:()=>root.isConnected&&tab==='tournament'&&room?.id+':'+me===key,legacy:()=>{if(root.isConnected&&room?.id+':'+me===key){sim12bLegacyKey=key;render();fetchTournament();}}};
- import('./sim/tournament-room.mjs').then(m=>{if(context.isCurrent())m.mountTournament(root,context);}).catch(e=>{if(context.isCurrent())root.textContent='Tournament could not load: '+e.message;});
+ const context={roomId:room.id,userId:me,call:rpc,getRoom:()=>room,getTeams:()=>teams,getPlayers:()=>players,getPlayerPhoto:p=>auctionPortrait(p,room.auction_format),isCurrent:()=>root.isConnected&&tab==='tournament'&&room?.id+':'+me===key,legacy:()=>{if(root.isConnected&&room?.id+':'+me===key){sim12bLegacyKey=key;render();fetchTournament();}}};
+ import('./sim/tournament-room.mjs?v=20270102-portraits').then(m=>{if(context.isCurrent())m.mountTournament(root,context);}).catch(e=>{if(context.isCurrent())root.textContent='Tournament could not load: '+e.message;});
 }
 function tournamentHtml(){
  const host=room.host_id===me;
