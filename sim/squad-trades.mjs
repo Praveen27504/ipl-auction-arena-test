@@ -3,6 +3,22 @@ const labels={pending:'Pending',accepted:'Accepted',declined:'Declined',withdraw
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(id,label,selected)=>`<option value="${h(id)}"${id===selected?' selected':''}>${h(label)}</option>`;
 const details=p=>`${p.name} · ${p.role} · ${p.nationality}`;
+export function tradeValidation(ctx,outgoing,incoming){
+ if(!outgoing||!incoming)return '';
+ const roster=(id)=>ctx.players.filter(p=>p.status==='sold'&&p.owner_team===id);
+ const teamName=id=>ctx.teams.find(t=>t.id===id)?.name||'This franchise';
+ for(const [give,get] of [[outgoing,incoming],[incoming,outgoing]]){
+  const owned=roster(give.owner_team);
+  if(give.role!==get.role){
+   const minimum=Number(ctx.minimums?.[give.role]||0);
+   const after=owned.filter(p=>p.role===give.role).length-1;
+   if(after<minimum)return teamName(give.owner_team)+' would have only '+after+' '+give.role+' (minimum '+minimum+').';
+  }
+  const os=owned.filter(p=>p.nationality==='OS').length-(give.nationality==='OS'?1:0)+(get.nationality==='OS'?1:0);
+  if(Number.isFinite(ctx.overseasMax)&&os>ctx.overseasMax)return teamName(give.owner_team)+' would exceed the overseas player limit ('+ctx.overseasMax+').';
+ }
+ return '';
+}
 function show(s){
  const {root,ctx}=s;if(!root.isConnected||!ctx.isCurrent())return;
  if(!s.data){const html=s.error?`<p class="error" role="status">${h(s.error)}</p><button type="button" class="alt" data-trade-action="retry">Retry</button>`:'<p class="muted" role="status">Loading trade offers…</p>';paint(root,html);return;}
@@ -12,16 +28,17 @@ function show(s){
  const opponents=ctx.teams.filter(t=>t.id!==ctx.myTeam&&!t.retired_at&&t.manager_id&&t.manager_id!==ctx.userId);
  if(!opponents.some(t=>t.id===s.to))s.to='';
  const outgoing=roster.find(p=>p.id===s.offer);if(!outgoing)s.offer='';
- const incoming=ctx.players.filter(p=>eligible(p)&&other(p)&&p.owner_team===s.to&&p.role===outgoing?.role);
+ const incoming=ctx.players.filter(p=>eligible(p)&&other(p)&&p.owner_team===s.to);
  if(!incoming.some(p=>p.id===s.request))s.request='';
+ const warning=tradeValidation(ctx,outgoing,incoming.find(p=>p.id===s.request));
  const open=s.data.open;
  const offerForm=open?(opponents.length&&roster.length?`<div class="cc-trade-fields">
  <label>Trade with<select id="ccTradeTo" data-trade-field="to">${opt('','Choose franchise',s.to)}${opponents.map(t=>opt(t.id,t.name,s.to)).join('')}</select></label>
  <label>You give<select id="ccTradeGive" data-trade-field="offer">${opt('','Choose your player',s.offer)}${roster.map(p=>opt(p.id,details(p),s.offer)).join('')}</select></label>
- <label>You get<select id="ccTradeGet" data-trade-field="request"${!s.to||!s.offer?' disabled':''}>${opt('',s.to&&s.offer&&!incoming.length?'No eligible players in this role':'Choose their player',s.request)}${incoming.map(p=>opt(p.id,details(p),s.request)).join('')}</select></label>
- </div><button type="button" data-trade-action="propose"${s.action||!s.to||!s.offer||!s.request?' disabled':''}>Send trade offer</button>`:'<p class="muted">A trade needs two managed franchises with eligible players.</p>'):'<p class="warn">Trading is closed once tournament fixtures are generated.</p>';
+ <label>You get<select id="ccTradeGet" data-trade-field="request"${!s.to||!s.offer?' disabled':''}>${opt('',s.to&&s.offer&&!incoming.length?'No eligible players':'Choose their player',s.request)}${incoming.map(p=>opt(p.id,details(p),s.request)).join('')}</select></label>
+ </div>${warning?`<p class="warn small" role="status">${h(warning)}</p>`:''}<button type="button" data-trade-action="propose"${s.action||!s.to||!s.offer||!s.request||warning?' disabled':''}>Send trade offer</button>`:'<p class="muted">A trade needs two managed franchises with eligible players.</p>'):'<p class="warn">Trading is closed once tournament fixtures are generated.</p>';
  const history=s.data.offers.map(o=>`<li><div><b>${o.incoming?'From':'To'} ${h(o.incoming?o.sender_name:o.recipient_name)}</b> · <span class="tag">${h(labels[o.status]||o.status)}</span></div><p>You give <b>${h(o.incoming?o.request_name:o.offer_name)}</b> · You get <b>${h(o.incoming?o.offer_name:o.request_name)}</b></p>${o.status==='pending'?`<div class="row">${o.incoming?`<button type="button" data-trade-action="accept" data-trade-id="${h(o.id)}"${s.action||!open?' disabled':''}>Accept</button><button type="button" class="alt" data-trade-action="decline" data-trade-id="${h(o.id)}"${s.action?' disabled':''}>Decline</button>`:`<button type="button" class="alt" data-trade-action="withdraw" data-trade-id="${h(o.id)}"${s.action?' disabled':''}>Withdraw</button>`}</div>`:''}</li>`).join('');
- paint(root,`<p class="muted small">Swap one player for another in the same auction role. Both managers must agree. Purses don’t change.</p>${offerForm}
+ paint(root,`<p class="muted small">Swap any two players while respecting both franchises’ role minimums and overseas limits. Both managers must agree. Purses don’t change.</p>${offerForm}
  <p class="${s.error?'error':'success'} small" role="status"${!s.error&&!s.message?' hidden':''}>${h(s.error||s.message)}</p>
  <div class="row between"><h3>Trade offers</h3><button type="button" class="alt" data-trade-action="retry"${s.action?' disabled':''}>Refresh offers</button></div>${history?`<ul class="cc-trade-list">${history}</ul>`:'<p class="muted small">No trade offers yet.</p>'}`);
 }
@@ -42,7 +59,7 @@ async function action(s,btn){
  const act=btn.dataset.tradeAction;
  if(act==='retry'){s.error='';return load(s,true);}
  const id=btn.dataset.tradeId;
- if(act==='propose'&&(!s.to||!s.offer||!s.request||!s.data?.open))return;
+ if(act==='propose'&&(!s.to||!s.offer||!s.request||!s.data?.open||tradeValidation(ctx,ctx.players.find(p=>p.id===s.offer),ctx.players.find(p=>p.id===s.request))))return;
  if(act==='accept'){
   const offer=s.data?.offers.find(o=>o.id===id&&o.incoming&&o.status==='pending');
   if(!s.data?.open||!offer||!confirm(`Trade ${offer.request_name} for ${offer.offer_name}? Any saved XI using a traded player will need to be selected again.`))return;
